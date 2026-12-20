@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060606">
+  <title>Ñonidos — Filtros y sonidos de PoE2</title>
+  <link rel="icon" type="image/svg+xml" href="assets/onda.svg">
+  <link rel="stylesheet" href="styles.css?v=0.9.9">
+  <link rel="stylesheet" href="simulator.css?v=0.9.9">
+<link rel="stylesheet" href="equipo.css?v=0.9.9"></head>
+<body hidden>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-lockup">
+        <div class="brand-mark"><i style="height:13px"></i><i style="height:24px"></i><i style="height:34px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:12px"></i></div>
+        <div>
+          <div class="brand-name">Ñonidos</div>
+          <div class="brand-caption">PATH OF EXILE 2</div>
+        </div>
+      </div>
+
+      <div class="group-switcher" role="button" tabindex="0">
+        <div class="group-avatar">G</div>
+        <div class="group-meta">
+          <strong>Grupo de colegas</strong>
+          <span>Administración · PoE2</span>
+        </div>
+        <span class="chevron">⌄</span>
+      </div>
+
+      <div class="nav-label">CONFIGURACIÓN</div>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-item active" data-page="dashboard"><svg class="nav-icon" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg><span>Resumen</span><span class="nav-arrow">›</span></button>
+        <button class="nav-item" data-page="sounds"><svg class="nav-icon" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12 M9 8l12-2 M9 17a3 3 0 1 1-6 0a3 3 0 0 1 6 0 M21 15a3 3 0 1 1-6 0a3 3 0 0 1 6 0"/></svg><span>Sonidos</span><span class="nav-count" id="navSoundCount">0</span></button>
+        <button class="nav-item" data-page="studio"><svg class="nav-icon" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 10v4 M6 6v12 M10 3v18 M14 7v10 M18 5v14 M22 10v4"/></svg><span>Estudio de sonido</span><span class="nav-badge">NEW</span></button>
+        <button class="nav-item" data-page="tiers"><svg class="nav-icon" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg><span>Tierlists</span><span class="nav-badge">VISUAL</span></button>
+        <button class="nav-item" data-page="sim" aria-label="Simulador"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2 22 8 22 17 12 22 2 17 2 8Z M2 8 12 13 22 8 M12 13V22M7 5 17 10"/></svg><span>Simulador</span><span class="nav-count">0.9</span></button>
+        <button class="nav-item" data-page="restrictions"><svg class="nav-icon" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span>Restricciones</span><span class="nav-count" id="navHideCount">0</span></button>
+        <button class="nav-item" data-page="history"><svg class="nav-icon" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2"/></svg><span>Historial</span><span class="nav-count" id="navHistoryCount">0</span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-status"><span class="status-dot"></span><span>Guardado en este navegador</span></div>
+        <div class="sidebar-footer">ÑONIDOS <span>BUILD 0.9.9</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Grupo</span><b>/</b><strong id="breadcrumbCurrent">Resumen</strong></div>
+        <div class="topbar-actions">
+          <button id="group97">Mi grupo</button><button id="leave97">Salir</button>
+          <label class="player-chip" title="Nombre que aparecerá en el historial">
+            <span class="player-avatar" id="playerAvatar">J</span>
+            <input id="playerName" readonly maxlength="24" value="Jugador 1" aria-label="Tu nombre para el historial">
+            
+          </label>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <div class="local-notice" id="localNotice">
+          <span class="notice-icon">i</span>
+          <div><strong>Grupo privado.</strong> Edita tu borrador en este navegador y pulsa «Mi grupo» para compartir o abrir una versión.</div>
+          <button id="dismissNotice" aria-label="Cerrar aviso">×</button>
+        </div>
+
+        <section id="protection" aria-label="Protección del filtro" hidden></section>
+
+        <!-- DASHBOARD -->
+        <section class="page active" id="page-dashboard">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">CENTRO DE CONTROL <span class="eyebrow-line"></span> POE2</div>
+              <h1>Tu filtro. Vuestras reglas.</h1>
+              <p>Personaliza NeverSink y comparte el ZIP con tu grupo.</p>
+            </div>
+            <div class="heading-actions"><button class="button button-quiet" id="openHistoryBtn">↺ Ver actividad</button><button class="button button-primary" id="dashboardDownload">↓ Generar ZIP</button></div>
+          </div>
+
+          <section class="panel projects" id="projects" aria-label="Mis filtros">
+            <div class="project-line">
+              <div><div class="panel-kicker">MIS FILTROS · EN ESTE NAVEGADOR</div>
+                <h2><span id="projectTitle"></span> <small>ACTIVO</small></h2>
+                <p id="projectInfo"></p>
+              </div>
+              <div class="project-buttons">
+                <button class="button button-quiet" id="renameProject">Renombrar</button>
+                <button class="button button-outline" id="copyProject">Guardar copia</button>
+                <button class="button button-primary" id="newProject">＋ Nuevo desde NeverSink</button>
+              </div>
+            </div>
+            <div id="projectList"></div>
+            <p id="projectStatus" role="status"></p>
+          </section>
+          <dialog id="projectDialog" aria-labelledby="projectAction">
+            <form id="projectForm">
+              <div class="panel-kicker">MIS FILTROS</div>
+              <h2 id="projectAction"></h2>
+              <label>Nombre del filtro<input id="projectName" class="text-input" maxlength="60" required pattern=".*\S.*"></label>
+              <label id="levelLabel">Nivel de restricción<select class="compact-select" id="projectLevel"></select></label>
+              <p id="projectNote"></p>
+              <div class="project-buttons"><button type="button" class="button button-quiet" id="projectCancel">Cancelar</button>
+                <button class="button button-primary" id="projectSubmit">Guardar</button></div>
+            </form>
+          </dialog>
+          <div class="chef-banner" aria-label="Guiño gastronómico de Ñonidos">
+            <div class="chef-banner-copy">
+              <div class="chef-eyebrow"><span class="chef-spark">✦</span> LA COCINA DE ÑONIDOS <span class="chef-rule"></span></div>
+              <h2>Rico, rico y con fundamento.</h2>
+              <p>Una pizca de Divine, dos cucharadas de sonidos absurdos y el loot bien filtradito.</p>
+              <span class="chef-disclaimer">Guiño fan-made · Sin afiliación oficial</span>
+            </div>
+            <div class="chef-banner-art">
+              <span class="chef-sticker-label">HOY SE COCINA<br><b>LOOT DEL BUENO</b></span>
+              <img src="assets/karlos-chef.webp" alt="Caricatura de Karlos Arguiñano vestido de chef, con una cuchara de madera" loading="lazy">
+            </div>
+          </div>
+
+          <div id="quickLoot" hidden></div>
+          <div class="hero-grid">
+            <div class="panel filter-panel">
+              <div class="panel-topline"><div class="panel-kicker"><span class="kicker-symbol">◈</span> FILTRO BASE</div><span class="tag tag-green" id="filterStatusTag">SIN CARGAR</span></div>
+              <div class="filter-main">
+                <div class="filter-emblem"><div class="emblem-inner">N</div><span class="emblem-glow"></span></div>
+                <div class="filter-copy"><h2>NeverSink</h2><p id="filterFilename">Todavía no has cargado un filtro original.</p><div class="version-line"><span class="version-dot"></span><span id="filterVersion">Fuente oficial de GitHub</span></div></div>
+              </div>
+              <div class="filter-controls">
+                <label class="field-label" for="strictnessSelect">NIVEL DE RESTRICCIÓN</label>
+                <div class="select-wrap"><select id="strictnessSelect">
+                  <option value="0">0 · Soft</option><option value="1">1 · Regular</option><option value="2">2 · Semi-Strict</option><option value="3">3 · Strict</option><option value="4">4 · Very Strict</option><option value="5">5 · Uber Strict</option><option value="6" selected>6 · Uber Plus Strict</option>
+                </select><span>⌄</span></div>
+                <div class="filter-buttons"><button class="button button-primary" id="loadGithubBtn">↻ Actualizar desde NeverSink</button><button class="button button-outline" id="uploadFilterBtn">Subir .filter</button><input id="filterFileInput" type="file" accept=".filter,text/plain" hidden></div>
+                <div class="microcopy" id="loadStatus" role="status" aria-live="polite">Iniciando Ñonidos 0.9.9… Si este mensaje permanece, descomprime el ZIP completo en una carpeta nueva.</div>
+              </div>
+            </div>
+
+            <div class="panel group-panel">
+              <div class="panel-kicker"><span class="kicker-symbol">⌘</span> CONFIGURACIÓN DEL GRUPO</div>
+              <div class="group-heading"><div><h2>Tu configuración</h2><p>Los cambios se guardan en este navegador.</p></div><div class="group-orbit"><span>G</span></div></div>
+              <div class="shared-list">
+                <div class="shared-row"><div class="shared-icon sound-icon">♫</div><div><strong>Sonidos</strong><span>Biblioteca y asignaciones</span></div><b id="groupSoundSummary">0 asignados</b></div>
+                <div class="shared-row"><div class="shared-icon hide-icon">◉</div><div><strong>Restricciones</strong><span>Familias y objetos personalizados</span></div><b id="groupHideSummary">0 ocultas</b></div>
+                <div class="shared-row"><div class="shared-icon history-icon">↺</div><div><strong>Historial</strong><span>Registro de cada modificación</span></div><b id="groupHistorySummary">0 cambios</b></div>
+              </div>
+              <button class="text-link" data-goto="sounds">Editar configuración del grupo <span>→</span></button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-top"><span>OBJETOS DETECTADOS</span><span class="stat-icon">⌕</span></div><div class="stat-value" id="statCurrencyCount">—</div><div class="stat-foot">Bases y objetos explícitos de NeverSink</div></div>
+            <div class="stat-card"><div class="stat-top"><span>SONIDOS PERSONALIZADOS</span><span class="stat-icon gold">♫</span></div><div class="stat-value" id="statSoundCount">0</div><div class="stat-foot">Asignaciones activas</div></div>
+            <div class="stat-card"><div class="stat-top"><span>AJUSTES DE REGLAS</span><span class="stat-icon red">◉</span></div><div class="stat-value" id="statHiddenCount">0</div><div class="stat-foot">Tiers y visibilidad</div></div>
+            <div class="stat-card"><div class="stat-top"><span>CAMBIOS REGISTRADOS</span><span class="stat-icon blue">↺</span></div><div class="stat-value" id="statActivityCount">0</div><div class="stat-foot">Actividad en este navegador</div></div>
+          </div>
+
+          <div class="lower-grid">
+            <div class="panel activity-panel">
+              <div class="section-heading"><div><div class="panel-kicker">ÚLTIMOS MOVIMIENTOS</div><h3>Actividad del grupo</h3></div><button class="small-link" data-goto="history">Ver historial completo →</button></div>
+              <div id="dashboardActivity" class="activity-list"></div>
+            </div>
+            <div class="panel next-panel">
+              <div class="panel-kicker">SIGUIENTE PASO</div>
+              <div class="next-illustration"><div class="sound-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>♫</span></div>
+              <h3>Personalizad el loot</h3><p>Asignad un audio a cualquier base identificada en las reglas de NeverSink.</p>
+              <button class="button button-outline button-full" data-goto="sounds">Abrir biblioteca de sonidos <span>→</span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SOUNDS -->
+        <section class="page" id="page-sounds">
+          <div class="page-heading compact-heading"><div><div class="eyebrow">PERSONALIZACIÓN <span class="eyebrow-line"></span> 01</div><h1>Biblioteca de sonidos</h1><p>Elige un sonido para todo un tier y personaliza los objetos que quieras.</p></div><div class="heading-actions"><button class="button button-outline" id="soundUploadTop">＋ Audio individual</button><input id="soundFileTop" type="file" accept="audio/*,.mp3,.ogg,.wav,.m4a" hidden></div></div>
+          <div class="sound-summary-bar"><div class="sound-summary-icon">♫</div><div><strong id="soundSummaryTitle">0 sonidos asignados</strong><span>El sonido individual tiene prioridad sobre el del grupo.</span></div><div class="summary-spacer"></div><span class="format-chip">MP3 · OGG · WAV</span></div>
+          <section class="panel" id="groupStudio" aria-label="Sonidos por tier"></section>
+          <div class="panel audio-library-panel">
+            <div class="section-heading"><div><div class="panel-kicker">ARCHIVOS DISPONIBLES</div><h3>Biblioteca de audios</h3><p class="panel-subcopy">Escucha el pack o importa tus audios. Pulsa «Asignar» para elegir un objeto o un tier.</p></div><button class="button button-outline" id="libraryImportBtn">＋ Importar audio</button><input id="libraryImportInput" type="file" accept="audio/*,.mp3,.ogg,.wav,.m4a,.flac" hidden></div>
+            <div class="library-tools">
+              <input type="search" id="librarySearch" placeholder="Buscar por nombre…" aria-label="Buscar audio">
+              <select id="libraryScope" class="compact-select" aria-label="Origen de los audios"><option value="all">Todos los audios</option><option value="pack">Pack auidssao</option><option value="local">Mis audios</option></select>
+              <span id="libraryCount" aria-live="polite"></span>
+            </div>
+            <div class="audio-library-grid" id="audioLibraryGrid"><div class="library-empty"><span>♫</span><strong>La biblioteca está vacía</strong><small>Importa un audio o crea uno desde Estudio de sonido.</small></div></div>
+          </div>
+          <div id="soundVisibility" class="visibility-bar"></div>
+          <div class="toolbar"><div class="search-box"><span>⌕</span><input id="currencySearch" type="search" placeholder="Buscar objeto o familia…" aria-label="Buscar objeto o base"></div><div class="toolbar-right"><span id="currencySourceLabel" class="muted-label">Carga un filtro para construir el catálogo</span><select id="soundFamily" class="compact-select" aria-label="Familia de objetos"></select><select aria-label="Asignación de sonido" id="soundFilterSelect" class="compact-select"><option value="all">Cualquier sonido</option><option value="assigned">Con sonido</option><option value="empty">Sin sonido</option></select></div></div>
+          <div class="currency-table-wrap"><table class="currency-table"><thead><tr><th>BASE / OBJETO</th><th>SONIDO ASIGNADO</th><th>ÚLTIMO CAMBIO</th><th class="actions-th">ACCIONES</th></tr></thead><tbody id="currencyTableBody"></tbody></table><div class="empty-table" id="emptyCurrencyState" hidden>No hay objetos que coincidan con la búsqueda. Carga un filtro completo de NeverSink o revisa el término de búsqueda.</div><div class="catalogue-pagination" id="soundPagination" hidden><span id="soundPaginationText"></span><button class="button button-outline" id="loadMoreSoundsBtn" type="button">Cargar más objetos</button></div></div>
+          <div class="page-footnote"><span class="info-dot">i</span> Los audios personalizados se incluirán en una carpeta <code>sounds/</code> junto al archivo .filter. Solo funcionan en PC.</div>
+        </section>
+
+        <!-- SOUND STUDIO -->
+        <section class="page" id="page-studio">
+          <div class="page-heading compact-heading"><div><div class="eyebrow">HERRAMIENTAS DE AUDIO <span class="eyebrow-line"></span> 02</div><h1>Estudio de sonido</h1><p>Importa un audio, recorta el fragmento que quieres y guárdalo directamente en la biblioteca de Ñonidos.</p></div><div class="heading-actions"><span class="tag tag-green">PROCESADO EN TU EQUIPO</span></div></div>
+
+          <div class="studio-top-grid">
+            <div class="panel studio-import-panel">
+              <div class="panel-kicker"><span class="kicker-symbol">↥</span> IMPORTAR ARCHIVO</div>
+              <div class="studio-dropzone" id="studioDropzone" tabindex="0" role="button" aria-label="Seleccionar archivo de audio o vídeo">
+                <div class="studio-upload-icon">♫</div>
+                <strong>Arrastra aquí tu audio</strong>
+                <span>o selecciona un archivo desde tu ordenador</span>
+                <button class="button button-primary" type="button" id="studioChooseFile">Seleccionar archivo</button>
+                <small>MP3 · WAV · OGG · M4A · MP4 · WEBM · máximo 50 MB</small>
+                <input id="studioFileInput" type="file" accept="audio/*,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden>
+              </div>
+              <div class="studio-source-info" id="studioSourceInfo" hidden><span class="source-file-icon">♫</span><div><strong id="studioSourceName">—</strong><small id="studioSourceMeta">—</small></div><button class="icon-button" id="studioClearFile" type="button" title="Quitar archivo">×</button></div>
+            </div>
+            <div class="panel studio-youtube-panel">
+              <div class="panel-kicker"><span class="kicker-symbol">↗</span> ¿VIENES DE YOUTUBE?</div>
+              <h3>Usa un archivo que puedas utilizar</h3>
+              <p>Ñonidos no descarga ni extrae audio directamente de enlaces de YouTube. Puedes importar aquí un archivo propio o autorizado, por ejemplo un vídeo local con audio, y editarlo en este estudio.</p>
+              <div class="youtube-reference-note"><span>i</span><div><strong>El audio se procesa localmente</strong><small>El archivo no se envía a un servicio externo. Solo se guarda en la biblioteca cuando tú lo decides.</small></div></div>
+              <a class="studio-help-link" href="https://support.google.com/youtube/answer/56100?hl=es" target="_blank" rel="noreferrer">Ayuda oficial de YouTube Studio ↗</a>
+            </div>
+          </div>
+
+          <div class="panel studio-editor-panel" id="studioEditorPanel">
+            <div class="studio-editor-heading"><div><div class="panel-kicker">EDITOR DE AUDIO</div><h3 id="studioTrackTitle">Ningún archivo cargado</h3><p id="studioTrackSubtitle">Selecciona un archivo para mostrar su forma de onda y empezar a editar.</p></div><span class="format-chip" id="studioDurationBadge">00:00</span></div>
+            <div class="studio-wave-wrap" id="studioWaveWrap">
+              <canvas id="studioWaveform" width="1200" height="190" aria-label="Forma de onda del audio y selección de recorte"></canvas>
+              <div class="wave-empty" id="studioWaveEmpty"><span>〰</span><strong>Tu forma de onda aparecerá aquí</strong><small>Arrastra los marcadores para elegir el inicio y el final.</small></div>
+            </div>
+            <div class="studio-trim-grid">
+              <label class="studio-time-field"><span>INICIO</span><div><input id="studioStartTime" type="number" min="0" step="0.01" value="0" disabled><small>seg</small></div></label>
+              <div class="studio-trim-middle"><span>FRAGMENTO SELECCIONADO</span><strong id="studioSelectionDuration">—</strong></div>
+              <label class="studio-time-field"><span>FINAL</span><div><input id="studioEndTime" type="number" min="0" step="0.01" value="0" disabled><small>seg</small></div></label>
+            </div>
+            <div class="studio-playback-row">
+              <div class="studio-transport"><button class="button button-outline" type="button" id="studioPlaySelection" disabled>▶ Escuchar selección</button><button class="button button-quiet" type="button" id="studioPlayOriginal" disabled>▷ Audio completo</button><button class="button button-quiet" type="button" id="studioStopPlayback" disabled>■ Parar</button></div>
+              <div class="studio-volume-control"><label for="studioVolume">VOLUMEN</label><input id="studioVolume" type="range" min="0" max="150" value="100" disabled><strong id="studioVolumeValue">100%</strong></div>
+            </div>
+            <div class="studio-effects-grid">
+              <label class="studio-effect-field"><span>FUNDIDO DE ENTRADA</span><div><input id="studioFadeIn" type="number" min="0" max="5" step="0.05" value="0.15" disabled><small>segundos</small></div></label>
+              <label class="studio-effect-field"><span>FUNDIDO DE SALIDA</span><div><input id="studioFadeOut" type="number" min="0" max="5" step="0.05" value="0.25" disabled><small>segundos</small></div></label>
+              <label class="studio-effect-field studio-name-field"><span>NOMBRE DEL RESULTADO</span><input id="studioOutputName" type="text" maxlength="64" placeholder="mi-sonido" disabled></label>
+            </div>
+            <div class="studio-export-row"><div><strong>Exportar el fragmento</strong><small>El recorte, el volumen y los fundidos se aplican al archivo exportado.</small></div><div class="studio-export-actions"><button class="button button-outline" type="button" id="studioExportWav" disabled>↓ Exportar WAV</button><button class="button button-primary" type="button" id="studioExportMp3" disabled>↓ Exportar MP3</button></div></div>
+            <div class="studio-progress" id="studioProgress" hidden><span class="progress-spinner"></span><span id="studioProgressText">Procesando audio…</span></div>
+            <div class="studio-result-card" id="studioResultPanel" hidden><div class="result-check">✓</div><div class="result-copy"><strong id="studioResultTitle">Audio exportado</strong><span id="studioResultMessage">¿Quieres añadirlo a la biblioteca de Ñonidos?</span></div><div class="result-actions"><button class="button button-outline" type="button" id="studioResultDismiss">Ahora no</button><button class="button button-primary" type="button" id="studioSaveToLibrary">＋ Añadir a biblioteca</button></div></div>
+            <div class="studio-footnote"><span class="info-dot">i</span> El recorte y la exportación se realizan en tu navegador. La exportación MP3 carga el codificador cuando lo necesitas; requiere conexión a Internet la primera vez. WAV funciona sin ese codificador.</div>
+          </div>
+        </section>
+
+        <section class="page" id="page-sim">
+<div class="intro"><div><div class="eyebrow">LA COCINA DE ÑONIDOS　 /　 04</div><h1>Simulador de botín</h1><p>Prueba tus alertas y compara el mismo botín con la base original.</p></div><div class="cook"><b>¡Que lluevan<br>los Divine!</b><img src="assets/karlos-chef.webp" alt="Arguiñano"></div></div>
+<div id="simEmpty" class="panel">Carga un filtro con objetos desde Resumen para empezar. <button data-goto="dashboard">Ir a Resumen</button></div>
+<div id="simReady" hidden>
+<div class="actions"><select id="type" aria-label="Escenario"><option>Mapa</option><option>Jefe</option><option>Me ha tocado el gordo</option><option>Personalizado</option></select><button id="rain" class="lime">▶　Simular lluvia</button><button id="again">↻　Repetir</button><label><input id="audio" type="checkbox" checked> Sonido</label><input type="range" min="0" max="100" value="35" aria-label="Volumen" id="vol"></div>
+<details id="simAlerts">
+<summary>Probar alertas del filtro</summary>
+<div id="alertButtons"></div>
+<small>Muestras de FilterBlade · Solo para el simulador. Si la muestra no está disponible, la alerta queda en silencio.</small>
+</details>
+<div id="customRoll" hidden>
+<label>Categoría <select id="pool"></select></label><label>Tier de tu filtro <select id="rank"></select></label>
+<label>Cantidad <input id="qty" type="number" value="9" min="1" max="30"></label></div>
+<div class="layout"><div class="field"><div class="strip"><div class="seg"><button id="mine" aria-pressed="true">Mi filtro</button><button id="base" aria-pressed="false">NeverSink</button></div><label><input type="checkbox" id="hidden"> Revelar ocultos</label></div>
+<div class="world"><canvas width="1500" height="900"></canvas><div id="drops"></div><div class="caption">◆　SANTUARIO DE CENIZA</div></div>
+<div class="numbers" id="numbers" aria-live="polite"></div>
+<div class="valuebox"><div id="values"></div><div id="warning"></div><small id="marketNote"></small></div></div>
+<div class="detail"><div class="eyebrow">PROBAR UN OBJETO</div><input id="simSearch" type="search" placeholder="Buscar objeto…" aria-label="Buscar objeto"><select id="pick" aria-label="Objeto"></select><button id="single">↓　Simular caída individual</button>
+<div class="inspect"><div class="coin"><div id="simArt"></div></div><h2 id="name"></h2><div id="tags"></div><div id="simPrice"></div><p id="reason"></p>
+<button id="play">♫　Escuchar alerta</button><details id="simEdit"><summary>Editar en mi filtro</summary>
+<small>Estos cambios se aplican al filtro activo.</small>
+<button id="toggle"></button><button id="inherit">Quitar restricción individual</button>
+<select id="simMove" aria-label="Mover a otro tier"></select>
+<select id="simLibrary" aria-label="Elegir audio de la biblioteca"></select>
+<button id="uploadClip">Subir sonido individual</button><input id="simFile" type="file" accept="audio/*" hidden>
+<button id="removeClip">Heredar audio del grupo</button>
+<button id="resetItem">Restaurar objeto</button></details></div></div></div>
+<div class="simBottom"><label>Precios · Liga <select id="simLeague" aria-label="Liga"></select></label>
+<label>Fondo <select id="scene"><option>Santuario de ceniza</option><option>Cripta helada</option><option>Templo de cobre</option></select></label></div>
+<div class="foot" id="simSource"></div>
+<div class="foot">Tiradas de prueba sin probabilidades del juego. Vista aproximada por nombre de base. Los objetos con «?» dependen de condiciones y se excluyen del audio y de los totales económicos. Las alertas internas usan muestras de <a href="https://www.filterblade.xyz/" target="_blank" rel="noopener noreferrer">FilterBlade</a>. La mezcla y la posición pueden variar en PoE2.</div>
+</div></section>
+        <!-- TIERLISTS -->
+        <section class="page" id="page-tiers">
+          <div class="page-heading compact-heading"><div><div class="eyebrow">LA COCINA DE ÑONIDOS <span class="eyebrow-line"></span> 03</div><h1>Tierlists</h1><p>Ordena el botín y comprueba qué se verá en el suelo.</p></div><div class="cook"><b>¡Al agua<br>hirviendo!</b><img src="assets/karlos-chef.webp" alt="Caricatura de Karlos Arguiñano"><i aria-hidden="true">✦</i><i aria-hidden="true">✦</i></div><div class="heading-actions"><span class="tag tag-green" id="tierSourceTag">FUENTE: NEVER SINK</span></div></div>
+          <div class="tier-statbar">
+            <div><strong id="tierCategoryCount">—</strong><span>categorías</span></div>
+            <div><strong id="tierItemCount">—</strong><span>objetos clasificados</span></div>
+            <div class="tier-statbar-accent"><strong id="tierMoveCount">0</strong><span>cambios tuyos</span></div>
+            <details class="tier-help"><summary>¿Cómo funciona?</summary><p>La clasificación se lee del filtro cargado, no de una lista fija: Divine Orb suele estar en los tiers altos y cada categoría conserva sus propios nombres (S/A/B/C/D/E, T1/T2…, niveles de gema, tiers de waystone). Haz clic en un objeto para abrir el panel de acciones, o arrástralo a otra fila. Sin cambios, el filtro exportado es idéntico al de NeverSink.</p></details>
+          </div>
+          <div class="panel tier-studio">
+            <aside class="tier-rail" aria-label="Categorías de NeverSink">
+              <label class="search-box tier-search"><span>⌕</span><input id="tierSearch" type="search" placeholder="Buscar objeto…" aria-label="Buscar en tierlists"></label>
+              <div class="tier-rail-list" id="tierCategoryTabs"><div class="tier-empty-inline">Carga un filtro de NeverSink para construir las categorías.</div></div>
+            </aside>
+            <div class="tier-main">
+              <div class="tier-main-head">
+                <div><div class="panel-kicker">CATEGORÍA</div><h3 id="tierBoardTitle">Carga un filtro para empezar</h3><p class="panel-subcopy" id="tierBoardDescription">Cada etiqueta imita cómo se ve el objeto en el suelo con los colores, tamaño, rayo y minimapa del tier.</p></div>
+                <button class="button button-primary" type="button" id="tierAddBtn">＋ Crear tier</button>
+              </div>
+              <div class="tier-create-panel" id="tierCreatePanel" hidden>
+                <div class="tier-create-copy"><strong>Nuevo tier personalizado</strong><small>Clona el aspecto de un tier original de esta categoría. Después podrás mover objetos a él.</small></div>
+                <label>Nombre del tier<input id="tierNewName" class="text-input" type="text" maxlength="24" placeholder="Por ejemplo: PERSONAL"></label>
+                <label>Copiar aspecto de<select id="tierStyleSource" class="compact-select"></select></label>
+                <div class="tier-create-actions"><button class="button button-quiet" type="button" id="tierCreateCancel">Cancelar</button><button class="button button-primary" type="button" id="tierCreateConfirm">Crear tier</button></div>
+              </div>
+              <div class="tier-tools">
+                <div id="tierViews" role="group" aria-label="Vista de objetos">
+                  <button data-view="inventory">▦ Inventario</button><button data-view="icons">⠿ Iconos</button><button data-view="labels">▤ Etiquetas</button>
+                </div>
+                <div class="multi-tools"><button id="undoBatch" hidden>↶ Deshacer lote</button>
+                <button id="multiToggle" aria-pressed="false" aria-controls="batchBar" disabled>✓ Selección múltiple</button></div>
+              </div>
+              <div class="market-tools"><label>Liga <select id="priceLeague" class="compact-select" disabled><option value="">Cargando ligas…</option></select></label>
+                <button id="priceState" disabled>poe.ninja · cada 10 min</button>
+              </div>
+
+              <div id="tierVisibility" class="visibility-bar"></div>
+              <div id="batchBar" hidden>
+                <strong id="batchCount" aria-live="polite"></strong>
+                <button id="batchAppearance">Apariencia</button><button id="batchAll">Marcar visibles</button><button id="batchClear">Limpiar</button>
+                <select id="batchMove" class="compact-select" aria-label="Mover selección"></select>
+                <button data-batch="hide">Ocultar</button><button data-batch="show">Mostrar</button>
+                <button data-batch="inherit">Quitar restricción</button>
+                <button id="batchExit">Salir</button><small id="batchHelp"></small>
+              </div>
+              <div class="tier-board" id="tierBoard"><div class="tier-empty-state"><span>◆</span><strong>Aún no hay tierlists cargadas</strong><small>Selecciona o descarga una versión de NeverSink para leer sus categorías y tiers.</small></div></div>
+              <div class="tier-dock" id="tierDock" hidden></div>
+            </div>
+          </div>
+          <div class="page-footnote"><span class="info-dot">i</span> La previsualización reproduce los SetFontSize, SetTextColor, SetBorderColor, SetBackgroundColor, PlayEffect y MinimapIcon detectados en las reglas. Es una representación visual aproximada, no una captura del motor del juego. En PoE2, un filtro no puede distinguir únicos diferentes que comparten la misma base.</div>
+        </section>
+
+        <!-- RESTRICTIONS -->
+        <section class="page" id="page-restrictions">
+          <div class="page-heading compact-heading"><div><div class="eyebrow">PERSONALIZACIÓN <span class="eyebrow-line"></span> 02</div><h1>Familias y objetos</h1><p>NeverSink sigue decidiendo por defecto. Aquí puedes ocultar o recuperar familias completas y también cambiar objetos individualmente.</p></div><div class="heading-actions"><span class="tag tag-red" id="hiddenCountTag">0 AJUSTES</span></div></div>
+          <div class="warning-card restriction-source-card"><span class="warning-symbol">i</span><div><strong>La visibilidad está protegida por defecto.</strong><p>Activa la edición manual para cambiar lo que se muestra. Al recargar se recuperan las reglas de la base. Los controles de esta página añaden reglas por encima solo cuando eliges «Mostrar siempre» u «Ocultar siempre». Las reglas genéricas de NeverSink se conservan y se describen dentro de cada familia.</p></div></div>
+          <div class="restriction-summary-grid">
+            <div class="restriction-summary-card"><span>COMPORTAMIENTO BASE</span><strong>Seguir NeverSink</strong><small>Es el estado predeterminado de todos los grupos y objetos.</small></div>
+            <div class="restriction-summary-card"><span>FAMILIAS DETECTADAS</span><strong id="restrictionFamilyCount">—</strong><small>Secciones y subsecciones leídas del propio .filter.</small></div>
+            <div class="restriction-summary-card"><span>BASES EXPLÍCITAS</span><strong id="restrictionItemCount">—</strong><small>Todos los valores BaseType encontrados en reglas Show y Hide.</small></div>
+            <div class="restriction-summary-card"><span>REGLAS GENÉRICAS</span><strong id="restrictionGenericCount">—</strong><small>Reglas por Class u otras condiciones sin BaseType individual.</small></div>
+          </div>
+          <div class="panel restriction-list-panel full-filter-panel"><div class="section-heading"><div><div class="panel-kicker">ÁRBOL DEL FILTRO ORIGINAL</div><h3>Familias, subsecciones y objetos</h3><p class="panel-subcopy">Las subsecciones siguen la organización oficial del .filter. Se enumeran todas las bases explícitas; las reglas genéricas por clase o condición también se muestran y pueden controlarse desde su familia.</p></div><div class="restriction-search search-box"><span>⌕</span><input id="restrictionSearch" type="search" placeholder="Buscar familia, clase o BaseType..."></div></div><div class="visibility-legend"><span><i class="legend-inherit"></i> Seguir NeverSink</span><span><i class="legend-show"></i> Mostrar siempre</span><span><i class="legend-hide"></i> Ocultar siempre</span></div><div id="restrictionList" class="restriction-list"></div><div class="empty-table" id="emptyRestrictionState" hidden>No se encontraron familias ni objetos.</div></div>
+          <div class="page-footnote"><span class="info-dot">i</span> «Mostrar siempre» y «Ocultar siempre» son excepciones adicionales. Si una familia está modificada, puedes cambiar un objeto concreto para que prevalezca sobre esa familia. Las reglas genéricas que agrupan objetos sin BaseType individual se controlan desde su familia/subsección. PoE2 identifica algunos únicos mediante una base compartida y no por su nombre comercial (por ejemplo, Headhunter); en esos casos la excepción afecta a todos los únicos que coincidan con ese selector de base y rareza.</div>
+        </section>
+
+        <!-- HISTORY -->
+        <section class="page" id="page-history">
+          <div class="page-heading compact-heading"><div><div class="eyebrow">TRANSPARENCIA <span class="eyebrow-line"></span> 03</div><h1>Historial de actividad</h1><p>Cada cambio queda registrado. Restaurar una versión crea una nueva entrada; nunca borra el historial.</p></div><div class="heading-actions"><button class="button button-outline" id="exportHistoryBtn">↓ Exportar historial</button></div></div>
+          <div class="history-summary"><div><span class="summary-number" id="historyTotal">0</span><span>cambios registrados</span></div><div><span class="summary-number" id="historyUsers">0</span><span>autores</span></div><div><span class="summary-number" id="historyLatest">—</span><span>última actividad</span></div></div>
+          <div class="panel history-panel"><div class="section-heading"><div><div class="panel-kicker">REGISTRO CRONOLÓGICO</div><h3>Todos los cambios</h3></div><select id="historyFilter" class="compact-select"><option value="all">Toda la actividad</option><option value="sound">Asignaciones</option><option value="appearance">Apariencia</option><option value="library">Biblioteca de audios</option><option value="hide">Restricciones</option><option value="tier">Cambios de tier</option><option value="filter">Filtro base</option></select></div><div id="historyList" class="history-list"></div><div class="empty-history" id="emptyHistoryState"><div class="empty-history-icon">↺</div><strong>Aún no hay actividad</strong><span>Cuando alguien cambie un sonido o una restricción, aparecerá aquí.</span></div></div>
+        </section>
+
+        <!-- DOWNLOAD -->
+        <section class="page" id="page-download">
+          <div class="page-heading compact-heading"><div><div class="eyebrow">EXPORTACIÓN <span class="eyebrow-line"></span> 04</div><h1>Generar filtro</h1><p>Prepara el .filter personalizado y todos los sonidos necesarios para jugar.</p></div></div>
+          <div class="download-layout"><div class="panel download-main"><div class="download-art"><div class="download-file">.FILTER</div><div class="download-spark">✦</div></div><div class="panel-kicker">PAQUETE PERSONALIZADO</div><h2>Tu filtro está casi listo.</h2><p>El ZIP incluye tus sonidos. Puedes descargar el archivo base por separado, sin ninguna personalización.</p><div class="download-checks"><div><span class="check-icon">✓</span><span>Filtro base de NeverSink</span><b id="downloadBaseStatus">Pendiente</b></div><div><span class="check-icon">✓</span><span>Sonidos personalizados</span><b id="downloadSoundStatus">0 archivos</b></div><div><span class="check-icon">✓</span><span>Cambios de tier o visibilidad</span><b id="downloadHideStatus">0 ajustes</b></div></div><label class="field-label" for="downloadName">NOMBRE DEL FILTRO</label><input id="downloadName" class="text-input" value="Ñonidos - Grupo PoE2" maxlength="50"><button class="button button-primary button-full download-cta" id="generateZipBtn" disabled>↓ Generar ZIP del filtro</button><button class="button button-outline button-full" id="originalBtn" disabled>↓ Descargar .filter original sin cambios</button><div class="download-feedback" id="downloadFeedback">Carga un filtro real de NeverSink para activar la exportación.</div></div><div class="panel install-panel"><div class="panel-kicker">INSTALACIÓN EN WINDOWS</div><h3>¿Dónde va el ZIP?</h3><p>Extrae el contenido directamente en la carpeta de filtros de Path of Exile 2.</p><div class="path-box"><span>CARPETA DE DESTINO</span><code>%USERPROFILE%\Documents\My Games\Path of Exile 2</code><button id="copyPathBtn" title="Copiar ruta">▢</button></div><ol class="install-steps"><li><span>1</span><div><strong>Descarga y extrae</strong><p>Descomprime el ZIP en la carpeta indicada.</p></div></li><li><span>2</span><div><strong>Comprueba los archivos</strong><p>El .filter y la carpeta <code>sounds/</code> deben quedar juntos.</p></div></li><li><span>3</span><div><strong>Selecciona el filtro</strong><p>En PoE2: Opciones → Interfaz → Filtro de objetos.</p></div></li></ol><div class="install-note"><span>i</span> No sobrescribas el filtro original de NeverSink. Ñonidos generará un archivo independiente.</div></div></div>
+        </section>
+
+        <footer class="app-footer"><span>ÑONIDOS <b>0.9.9</b></span><span>Hecho para vuestro grupo de PoE2</span><a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" target="_blank" rel="noreferrer">NeverSink en GitHub ↗</a></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-symbol" id="modalSymbol">↺</div><h3 id="modalTitle">Confirmar cambio</h3><p id="modalMessage">Se guardará la modificación.</p><div class="modal-actions"><button class="button button-outline" id="modalCancel">Cancelar</button><button class="button button-primary" id="modalConfirm">Confirmar</button></div></div>
+  </div>
+
+  <div id="priceTip" role="tooltip" hidden></div>
+  <div id="lootHint" hidden></div>
+  <dialog class="team97" id="room97" aria-labelledby="teamTitle97">
+    <button id="close97" aria-label="Cerrar">×</button>
+    <small>GRUPO PRIVADO</small><h2 id="teamTitle97">Grupo de colegas</h2>
+    <nav><button data-view="filters">Filtros compartidos</button><button data-view="admins">Administración</button></nav>
+    <div role="status" id="msg97"></div><div id="body97"></div>
+  </dialog>
+  <script type="text/plain" src="equipo.js?v=0.9.9"></script>
+  <script type="text/plain" src="assets/icons.js?v=0.9.9"></script>
+  <script type="text/plain" src="filter-engine.js?v=0.9.9"></script>
+  <script type="text/plain" src="zip.js?v=0.9.9"></script>
+  <script type="text/plain" src="sound-studio.js?v=0.9.9"></script>
+  <script type="text/plain" src="market.js?v=0.9.9"></script>
+  <script type="text/plain" src="simulator.js?v=0.9.9"></script>
+
+  <script type="text/plain" src="app.js?v=0.9.9"></script>
+</body>
+</html>
