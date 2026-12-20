@@ -26,7 +26,9 @@ try {
  };
  const list=await rpc('list');
  let pack={manifest:[],clips:{}};
- const objects=check(await bucket.list('',{search:'pack.json'}));
+ const catalog=check(await db.from('n_audio').select('meta').order('position'));
+ const objects=catalog.length?[]:check(await bucket.list('',{search:'pack.json'}));
+ pack.manifest=catalog.map(row=>row.meta);
  if(objects.some(o=>o.name==='pack.json')){
    notice.textContent='Cargando biblioteca privada…';
    const cache='nonidos:pack:'+user.id+':'+objects.find(o=>o.name==='pack.json').id;
@@ -41,7 +43,13 @@ try {
  }
  window.NonidosPack=pack.manifest;
  window.cloud={
-   clip:id=>new Blob([Uint8Array.from(atob(pack.clips[id]),c=>c.charCodeAt(0))],{type:'audio/mpeg'}),
+   async clip(id){
+     if(!pack.clips[id]){
+       const row=check(await db.from('n_audio').select('mp3').eq('id',id).single());
+       pack.clips[id]=row.mp3;
+     }
+     return new Blob([Uint8Array.from(atob(pack.clips[id]),c=>c.charCodeAt(0))],{type:'audio/mpeg'});
+   },
    async upload(file){
      const data=JSON.parse(await file.text());
      if(!data.manifest?.length||!data.manifest.every(m=>/^pack-\d+$/.test(m.id)&&atob(data.clips[m.id]).length===m.size))throw Error('Pack no válido');

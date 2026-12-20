@@ -97,7 +97,7 @@
   async function getAudio(id) {
     const clip = pack.get(id);
     if (clip) {
-      const blob = cloud.clip(id);
+      const blob = await cloud.clip(id);
       if (blob.size !== clip.size) throw new Error('Archivo incompleto en el pack de audio.');
       return { id, blob, type:clip.type, name:clip.fileName, size:blob.size };
     }
