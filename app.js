@@ -898,7 +898,7 @@
       if (preview !== current) return;
       if (!record?.blob) throw new Error('El archivo no está disponible en el almacenamiento local.');
       current.url = URL.createObjectURL(record.blob);
-      current.audio = new Audio(current.url);
+      current.audio = webSound.audio(current.url);
       current.audio.onended = () => { if (preview === current) stopPreview(); };
       current.audio.onerror = () => {
         if (preview === current) { stopPreview(); showToast('No se pudo reproducir este archivo.', true); }
@@ -2342,8 +2342,11 @@
       </section>
       <footer><button id="spCount" aria-pressed="false"></button><button id="spCancel">Cancelar</button><button id="spApply">Asignar</button></footer>`;
     document.body.append(dialog);
+    const volumeBox=document.createElement('div');
+    dialog.querySelector('.spTrack').after(volumeBox);
+    webSound.mount(volumeBox);
     const el = key=>dialog.querySelector('#sp'+key);
-    const audio = new Audio(URL.createObjectURL(file));
+    const audio = webSound.audio(URL.createObjectURL(file));
     audio.onloadedmetadata=()=>{if(Number.isFinite(audio.duration)) el('Time').textContent=audio.duration.toFixed(1)+' s';};
     function player(playing) {
       el('Play').textContent=playing?'■':'▶';
@@ -2505,7 +2508,7 @@
       const record = await getAudio(meta.id);
       if (!record?.blob) throw new Error('El archivo no está disponible en el almacenamiento local.');
       const url = URL.createObjectURL(record.blob);
-      const audio = new Audio(url);
+      const audio = webSound.audio(url);
       audio.onended = () => URL.revokeObjectURL(url);
       audio.onerror = () => { URL.revokeObjectURL(url); showToast('El navegador no pudo reproducir este archivo.', true); };
       await audio.play();
@@ -2801,7 +2804,7 @@
 
   function init() {
     const status = $('#loadStatus');
-    if (window.NonidosEngine?.build !== '0.10.0' || !$('#soundFamily') || !$('#tierVisibility')) {
+    if (window.NonidosEngine?.build !== '0.10.1' || !$('#soundFamily') || !$('#tierVisibility')) {
       status.textContent = 'Faltan archivos o hay versiones mezcladas. Recarga la página para obtener la última versión.';
       $('#loadGithubBtn').disabled = true;
       return;

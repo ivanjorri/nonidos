@@ -166,7 +166,7 @@ function unlock(){
   if(!$('#audio').checked)return;
   if(!audioCtx){
     audioCtx=new AudioContext();
-    gain=audioCtx.createGain();gain.connect(audioCtx.destination);
+    gain=audioCtx.createGain();gain.connect(webSound.output(audioCtx));
   }
   gain.gain.value=+$('#vol').value/100;
   if(audioCtx.state==='suspended')audioCtx.resume();

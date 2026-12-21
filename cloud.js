@@ -61,7 +61,19 @@ try {
      const jwt=check(await db.auth.getSession()).session?.access_token;
      return fetch(url+'/functions/v1/poe'+path,{...options,headers:{apikey:key,Authorization:'Bearer '+jwt}})
    },
+   async feedback(op,payload={}){
+     return check(await db.rpc('n_feedback',{op,payload}));
+   },
+   async notifyTicket(id){
+     const jwt=check(await db.auth.getSession()).session?.access_token;
+     if(!jwt)return false;
+     const res=await fetch(url+'/functions/v1/ticket-mail',{method:'POST',
+       headers:{apikey:key,Authorization:'Bearer '+jwt,'Content-Type':'application/json'},
+       body:JSON.stringify({id}),signal:AbortSignal.timeout(15000)});
+     return res.ok&&(await res.json()).sent===true;
+   },
    async api(op,d={}){
+     if(op==='removeAccess')return check(await db.rpc('n_remove_access',{target_email:d.email}));
      if(op==='logout')return logout();
      if(op==='open'){
        const v=(await rpc('list')).versions.find(v=>v.id===d.id&&v.rev===d.rev);

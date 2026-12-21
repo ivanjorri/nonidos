@@ -1014,7 +1014,7 @@
   global.NonidosEngine = {
     appearanceKey, applyAppearance,
     buildOriginalFilter, verifyOriginalRules,
-    build: '0.10.0',
+    build: '0.10.1',
     soundPlan,
     visibilityIndex,
     parseFilterModel,

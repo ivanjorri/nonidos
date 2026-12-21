@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#060606">
   <title>Ñonidos — Filtros y sonidos de PoE2</title>
   <link rel="icon" type="image/svg+xml" href="assets/onda.svg">
-  <link rel="stylesheet" href="styles.css?v=0.10.0-1">
-  <link rel="stylesheet" href="simulator.css?v=0.10.0">
-<link rel="stylesheet" href="equipo.css?v=0.10.0"></head>
+  <link rel="stylesheet" href="styles.css?v=0.10.1">
+  <link rel="stylesheet" href="simulator.css?v=0.10.1">
+<link rel="stylesheet" href="equipo.css?v=0.10.1"></head>
 <body hidden>
   <div class="app-shell">
     <aside class="sidebar">
@@ -42,7 +42,7 @@
 
       <div class="sidebar-bottom">
         <div class="sidebar-status"><span class="status-dot"></span><span>Guardado en este navegador</span></div>
-        <div class="sidebar-footer">ÑONIDOS <span>BUILD 0.10.0</span></div>
+        <div class="sidebar-footer">ÑONIDOS <span>BUILD 0.10.1</span></div>
       </div>
     </aside>
 
@@ -50,7 +50,7 @@
       <header class="topbar">
         <div class="breadcrumbs"><span>Grupo</span><b>/</b><strong id="breadcrumbCurrent">Resumen</strong></div>
         <div class="topbar-actions">
-          <button id="group97">Mi grupo</button><button id="leave97">Salir</button>
+          <div id="volume11"></div><button id="group97">Mi grupo</button><button id="leave97">Salir</button>
           <label class="player-chip" title="Nombre que aparecerá en el historial">
             <span class="player-avatar" id="playerAvatar">J</span>
             <input id="playerName" readonly maxlength="24" value="Jugador 1" aria-label="Tu nombre para el historial">
@@ -76,7 +76,7 @@
               <h1>Tu filtro. Vuestras reglas.</h1>
               <p>Personaliza NeverSink y comparte el ZIP con tu grupo.</p>
             </div>
-            <div class="heading-actions"><button class="button button-quiet" id="openHistoryBtn">↺ Ver actividad</button><button class="button button-primary" id="dashboardDownload">↓ Generar ZIP</button></div>
+            <div class="heading-actions"><button class="button button-outline" id="suggest11">✉ Sugerencias</button><button class="button button-quiet" id="openHistoryBtn">↺ Ver actividad</button><button class="button button-primary" id="dashboardDownload">↓ Generar ZIP</button></div>
           </div>
 
           <section class="panel projects" id="projects" aria-label="Mis filtros">
@@ -133,7 +133,7 @@
                   <option value="0">0 · Soft</option><option value="1">1 · Regular</option><option value="2">2 · Semi-Strict</option><option value="3">3 · Strict</option><option value="4">4 · Very Strict</option><option value="5">5 · Uber Strict</option><option value="6" selected>6 · Uber Plus Strict</option>
                 </select><span>⌄</span></div>
                 <div class="filter-buttons"><button class="button button-primary" id="loadGithubBtn">↻ Actualizar desde NeverSink</button><button class="button button-outline" id="uploadFilterBtn">Importar .filter</button><input id="filterFileInput" type="file" accept=".filter,text/plain" hidden></div>
-                <div class="microcopy" id="loadStatus" role="status" aria-live="polite">Iniciando Ñonidos 0.10.0… Si este mensaje permanece, descomprime el ZIP completo en una carpeta nueva.</div>
+                <div class="microcopy" id="loadStatus" role="status" aria-live="polite">Iniciando Ñonidos 0.10.1… Si este mensaje permanece, descomprime el ZIP completo en una carpeta nueva.</div>
               </div>
             </div>
 
@@ -354,7 +354,7 @@
           <div class="download-layout"><div class="panel download-main"><div class="download-art"><div class="download-file">.FILTER</div><div class="download-spark">✦</div></div><div class="panel-kicker">PAQUETE PERSONALIZADO</div><h2>Tu filtro está casi listo.</h2><p>El ZIP incluye tus sonidos. Puedes descargar el archivo base por separado, sin ninguna personalización.</p><div class="download-checks"><div><span class="check-icon">✓</span><span>Filtro base de NeverSink</span><b id="downloadBaseStatus">Pendiente</b></div><div><span class="check-icon">✓</span><span>Sonidos personalizados</span><b id="downloadSoundStatus">0 archivos</b></div><div><span class="check-icon">✓</span><span>Cambios de tier o visibilidad</span><b id="downloadHideStatus">0 ajustes</b></div></div><label class="field-label" for="downloadName">NOMBRE DEL FILTRO</label><input id="downloadName" class="text-input" value="Ñonidos - Grupo PoE2" maxlength="50"><button class="button button-primary button-full download-cta" id="generateZipBtn" disabled>↓ Generar ZIP del filtro</button><button class="button button-outline button-full" id="originalBtn" disabled>↓ Descargar .filter original sin cambios</button><div class="download-feedback" id="downloadFeedback">Carga un filtro real de NeverSink para activar la exportación.</div></div><div class="panel install-panel"><div class="panel-kicker">INSTALACIÓN EN WINDOWS</div><h3>¿Dónde va el ZIP?</h3><p>Extrae el contenido directamente en la carpeta de filtros de Path of Exile 2.</p><div class="path-box"><span>CARPETA DE DESTINO</span><code>%USERPROFILE%\Documents\My Games\Path of Exile 2</code><button id="copyPathBtn" title="Copiar ruta">▢</button></div><ol class="install-steps"><li><span>1</span><div><strong>Descarga y extrae</strong><p>Descomprime el ZIP en la carpeta indicada.</p></div></li><li><span>2</span><div><strong>Comprueba los archivos</strong><p>El .filter y la carpeta <code>sounds/</code> deben quedar juntos.</p></div></li><li><span>3</span><div><strong>Selecciona el filtro</strong><p>En PoE2: Opciones → Interfaz → Filtro de objetos.</p></div></li></ol><div class="install-note"><span>i</span> No sobrescribas el filtro original de NeverSink. Ñonidos generará un archivo independiente.</div></div></div>
         </section>
 
-        <footer class="app-footer"><span>ÑONIDOS <b>0.10.0</b></span><span>Hecho para vuestro grupo de PoE2</span><a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" target="_blank" rel="noreferrer">NeverSink en GitHub ↗</a></footer>
+        <footer class="app-footer"><span>ÑONIDOS <b>0.10.1</b></span><span>Hecho para vuestro grupo de PoE2</span><a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" target="_blank" rel="noreferrer">NeverSink en GitHub ↗</a></footer>
       </div>
     </main>
   </div>
@@ -372,14 +372,30 @@
     <nav><button data-view="filters">Filtros compartidos</button><button data-view="admins">Administración</button></nav>
     <div role="status" id="msg97"></div><div id="body97"></div>
   </dialog>
-  <script type="text/plain" src="equipo.js?v=0.10.0"></script>
-  <script type="text/plain" src="assets/icons.js?v=0.10.0"></script>
-  <script type="text/plain" src="filter-engine.js?v=0.10.0"></script>
-  <script type="text/plain" src="zip.js?v=0.10.0"></script>
-  <script type="text/plain" src="sound-studio.js?v=0.10.0"></script>
-  <script type="text/plain" src="market.js?v=0.10.0"></script>
-  <script type="text/plain" src="simulator.js?v=0.10.0"></script>
+  <dialog class="team97" id="tickets11" aria-labelledby="ticketTitle11">
+    <button id="close11" type="button" aria-label="Cerrar">×</button>
+    <small>ÑONIDOS / GRUPO</small><h2 id="ticketTitle11">Sugerencias y errores</h2>
+    <p>Tu mensaje y el correo de tu cuenta se guardarán en Ñonidos para Iván. Intentaremos avisarle por correo mediante Resend.</p>
+    <form id="write11"><fieldset>
+      <label for="kind11">Tipo de ticket</label>
+      <select id="kind11"><option>Sugerencia</option><option>Error</option><option>Otro</option></select>
+      <label for="text11">Mensaje</label>
+      <textarea id="text11" placeholder="¿Qué cambiarías en Ñonidos?" rows="5" required minlength="3" maxlength="1500"></textarea>
+      <button class="primary97" type="submit">Enviar ticket</button>
+    </fieldset></form>
+    <p role="status" id="feedback11"></p>
+    <a id="mail11" target="_blank" rel="noopener noreferrer" hidden>Abrir borrador en Gmail ↗</a>
+    <details><summary id="history11">Tickets recientes</summary><div id="inbox11"></div></details>
+  </dialog>
+  <script type="text/plain" src="controls.js?v=0.10.1"></script>
+  <script type="text/plain" src="equipo.js?v=0.10.1"></script>
+  <script type="text/plain" src="assets/icons.js?v=0.10.1"></script>
+  <script type="text/plain" src="filter-engine.js?v=0.10.1"></script>
+  <script type="text/plain" src="zip.js?v=0.10.1"></script>
+  <script type="text/plain" src="sound-studio.js?v=0.10.1"></script>
+  <script type="text/plain" src="market.js?v=0.10.1"></script>
+  <script type="text/plain" src="simulator.js?v=0.10.1"></script>
 
-  <script type="text/plain" src="app.js?v=0.10.0-1"></script>
+  <script type="text/plain" src="app.js?v=0.10.1"></script>
 </body>
 </html>

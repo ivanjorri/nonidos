@@ -349,7 +349,7 @@
     const source = context.createBufferSource();
     const gain = context.createGain();
     source.buffer = state.buffer;
-    source.connect(gain); gain.connect(context.destination);
+    source.connect(gain); gain.connect(webSound.output(context));
     const start = selectionOnly ? state.start : 0;
     const end = selectionOnly ? state.end : state.buffer.duration;
     const duration = Math.max(0.05, end - start);

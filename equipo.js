@@ -175,9 +175,9 @@ window.startGroup=({state,pick,projectKeys,getAudio,storeAudio,switchProject,mak
       return select;
     }
     async function change(op,email,id,role){
-      const text={grant:'¿Autorizar a '+email+' como '+roles[role]+'?',invite:'¿Reservar acceso para '+email+' como '+roles[role]+'?',block:'¿Bloquear a '+email+' en la nube?',revoke:'¿Cerrar las sesiones de '+email+'?',cancel:'¿Retirar la autorización de '+email+'?'};
+      const text={remove:'¿Eliminar '+email+' del grupo? Perderá el acceso hasta que vuelvas a autorizarlo. Se conservarán los filtros compartidos y el historial.',grant:'¿Autorizar a '+email+' como '+roles[role]+'?',invite:'¿Reservar acceso para '+email+' como '+roles[role]+'?',block:'¿Bloquear a '+email+' en la nube?',revoke:'¿Cerrar las sesiones de '+email+'?',cancel:'¿Retirar la autorización de '+email+'?'};
       if(!confirm(text[op]))return;
-      await api('googleManage',{op,email,id,role});
+      await api(op==='remove'?'removeAccess':'googleManage',{op,email,id,role});
       await refresh();render();msg.textContent='Acceso actualizado.';room.scrollTop=0;
     }
     const form=node(body,'form',null,'grant98');
@@ -201,6 +201,7 @@ window.startGroup=({state,pick,projectKeys,getAudio,storeAudio,switchProject,mak
         
         if(status==='invited')act('cancel','Retirar');
         else if(status!=='blocked')act('block',status==='pending'?'Rechazar':'Bloquear');
+        act('remove','Eliminar correo','del10');
       }
     }
     button(body,'Actualizar permisos',async()=>{await refresh();render();});

@@ -871,3 +871,25 @@ dialog.zip-drop::backdrop{background:rgba(3,4,5,.72);backdrop-filter:blur(4px)}
 .zip-drop strong{display:block;margin-top:6px;font:700 min(36px,8.5vw,5dvh)/1.1 Space,sans-serif;letter-spacing:-.05em}
 .zip-drop button{position:absolute;right:11px;top:11px;display:grid;place-items:center;width:36px;height:36px;padding:0;background:#07080991;color:#fff;border:1px solid #ffffff52;border-radius:50%;cursor:pointer;font:22px/1 sans-serif}
 .zip-drop button:focus-visible{outline:2px solid #b3fa76}
+
+.master11{display:flex;align-items:center;gap:7px;min-width:0;width:fit-content;color:#d4d7da;background:#171819;border:1px solid #303233;border-radius:10px;padding:2px 9px 2px 3px}
+.master11 button,#soundPicker .master11 button{color:#b3fa76;display:grid;place-items:center;min-width:30px;width:30px;height:30px;padding:4px;background:none;border:0;cursor:pointer}
+.master11 svg{height:19px;width:19px}
+.master11 button[aria-pressed=true]{color:#ffac9f}
+.master11 input[type=range],#soundPicker .master11 input[type=range]{width:clamp(62px,7vw,114px);min-width:0;height:22px;accent-color:#b3fa76;cursor:pointer;margin:0;padding:0}
+.master11 output{font:12px monospace;min-width:4ch;text-align:right}
+#soundPicker .master11{margin:8px 0}
+#page-dashboard .heading-actions{flex-wrap:wrap}
+#tickets11{width:min(490px,94vw);max-height:90dvh;overflow:auto;margin:auto}
+#tickets11::backdrop{background:#000a;backdrop-filter:blur(4px)}
+#close11{float:right}
+#tickets11 fieldset{display:grid;gap:10px;padding:0;min-width:0;margin:18px 0 0;border:none}
+#tickets11 textarea,#tickets11 select{font:inherit;width:100%;margin:0 0 5px;padding:12px;color:#fff;background:#1a1b1d;border:1px solid #383a3b;border-radius:9px;resize:vertical}
+#tickets11 details{border-top:1px solid #303233;padding-top:16px;margin-top:18px}
+#tickets11 summary{cursor:pointer}
+#tickets11 article{padding-top:16px;overflow-wrap:anywhere}
+#tickets11 article small{letter-spacing:0;margin-top:5px}
+#tickets11 article p{white-space:pre-wrap}
+#feedback11,#tickets11 a{color:#b3fa76}
+@media(max-width:1050px){.topbar>.breadcrumbs{display:none}.topbar-actions{margin-left:auto;flex-wrap:wrap}.topbar{height:auto;min-height:56px}}
+@media(max-width:550px){#volume11{gap:3px;padding-right:5px}#volume11 input[type=range]{width:60px}.topbar-actions{justify-content:flex-end}.topbar{padding-block:5px}}
