@@ -862,3 +862,12 @@ body:has(#soundPicker[open]){overflow:hidden}
 .impNames span,.impNumbers strong{background:#222425;border-radius:6px;padding:4px 9px;font-size:13px}
 .impNumbers strong{background:#213127;color:#b3fa76}
 .impScroll>div{border-bottom:1px solid #333;padding:10px 0;font-size:13px}
+
+dialog.zip-drop{position:fixed;inset:0;margin:auto;padding:0;width:min(330px,82vw,47dvh);max-height:92dvh;overflow:hidden;border:1px solid #ffffff4d;border-radius:20px;background:#0a0a0a;color:white;box-shadow:0 24px 95px #000b;cursor:pointer}
+dialog.zip-drop::backdrop{background:rgba(3,4,5,.72);backdrop-filter:blur(4px)}
+.zip-drop img{display:block;width:100%;height:auto}
+.zip-drop>div{position:absolute;inset:auto 0 0;text-align:center;padding:35% 0 9%;background:linear-gradient(transparent,rgba(5,6,9,.95) 88%)}
+.zip-drop small{font:700 clamp(9px,1.4dvh,11px) monospace;letter-spacing:2px;color:#b3fa76}
+.zip-drop strong{display:block;margin-top:6px;font:700 min(36px,8.5vw,5dvh)/1.1 Space,sans-serif;letter-spacing:-.05em}
+.zip-drop button{position:absolute;right:11px;top:11px;display:grid;place-items:center;width:36px;height:36px;padding:0;background:#07080991;color:#fff;border:1px solid #ffffff52;border-radius:50%;cursor:pointer;font:22px/1 sans-serif}
+.zip-drop button:focus-visible{outline:2px solid #b3fa76}

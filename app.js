@@ -2156,6 +2156,37 @@
     }
   }
 
+  // Load the existing GIF only after a successful download request.
+  let dismissDrop;
+  function showZipDrop(){
+    dismissDrop?.();
+    const modal=document.createElement('dialog');
+    modal.className='zip-drop';
+    modal.setAttribute('aria-label','Ha caído el ZIP');
+    modal.innerHTML='<img alt="Gragas cayendo del cielo" width="281" height="498"><div><small>✦ &nbsp; DROP LEGENDARIO &nbsp; ✦</small><strong>Ha caído el ZIP.</strong></div><button type="button" aria-label="Cerrar" autofocus>×</button>';
+    const img=modal.querySelector('img');
+    let timer=setTimeout(clear,8000);
+    function clear(){
+      clearTimeout(timer);
+      img.onload=img.onerror=null;
+      if(modal.open)modal.close();
+      modal.remove();
+      if(dismissDrop===clear)dismissDrop=null;
+    }
+    dismissDrop=clear;
+    modal.onclick=clear;
+    modal.oncancel=clear;
+    img.onerror=clear;
+    img.onload=()=>{
+      clearTimeout(timer);
+      if(!modal.isConnected||document.hidden){clear();return}
+      modal.showModal();
+      timer=setTimeout(clear,2600);
+    };
+    document.body.append(modal);
+    img.src='assets/drop.gif';
+  }
+
   async function generateZip() {
     try {
       const generated = buildCustomizedFilter();
@@ -2182,7 +2213,8 @@
       anchor.href = url; anchor.download = `${baseName}.zip`; document.body.appendChild(anchor); anchor.click(); anchor.remove();
       setTimeout(() => URL.revokeObjectURL(url), 3000);
       $('#downloadFeedback').textContent = `ZIP generado: ${entries.length} archivos · ${paths.size} audios · ${generated.matchedSounds.length} entradas personalizadas · ${generated.hiddenCount} ocultaciones · ${generated.shownCount} recuperaciones.`;
-      showToast(`ZIP generado correctamente (${entries.length} archivos, ${generated.ruleOverrideCount} reglas de excepción).`);
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches && typeof HTMLDialogElement!=='undefined') showZipDrop();
+      else showToast(`ZIP generado correctamente (${entries.length} archivos, ${generated.ruleOverrideCount} reglas de excepción).`);
     } catch (error) {
       console.error(error);
       $('#downloadFeedback').textContent = error.message;
