@@ -127,9 +127,9 @@
   const pick = (obj,keys) => Object.fromEntries(keys.map(key => [key,obj[key]]));
   let projectRows = [], projectBusy = false, listRevision = 0;
   function describeProject(doc) {
-    const sounds = Object.keys(doc.sounds || {}).length + Object.keys(doc.tierSounds || {}).length;
+    const sounds = (doc.filterText?.match(/^[ \t]*CustomAlertSound(?:Optional)?\b/gmi)?.length||0) + Object.keys(doc.sounds || {}).length + Object.keys(doc.tierSounds || {}).length;
     const changes = ruleSummary(doc.resumeRules || doc).length;
-    return [doc.filterText ? (STRICTNESS_TYPES[doc.strictness] || 'Local') : 'Sin base',
+    return [doc.filterText ? ((doc.filterSource==='Importado'&&!/^#\s*TYPE:\s*[0-6]/mi.test(doc.filterText))?'Local':STRICTNESS_TYPES[doc.strictness] || 'Local') : 'Sin base',
       doc.filterVersion, sounds + ' asignaciones de audio', Object.keys(doc.appearances||{}).length+' estilos', changes + ' ajustes de reglas'].filter(Boolean).join(' · ');
   }
   async function projectStore(operation) {
@@ -151,12 +151,13 @@
     });
   }
   function renderProjects() {
+    $('#deleteActive').hidden=!state.filterText;
     $('#projectTitle').textContent = state.projectName;
     $('#projectInfo').textContent = describeProject(state);
     $('#copyProject').disabled = !state.filterText || projectBusy;
     $('#projectList').innerHTML = projectRows.filter(row => row.id !== state.projectId).map(row =>
       `<div class="project-entry"><div><strong>${esc(row.name)}</strong><small>${esc(row.info)} · Guardado ${esc(friendlyTime(new Date(row.saved)))}</small></div>
-        <button class="button button-outline" data-open-project="${esc(row.id)}">Abrir</button></div>`).join('');
+        <div class="project-buttons"><button class="button button-quiet del10" data-delete-project="${esc(row.id)}">Borrar</button><button class="button button-outline" data-open-project="${esc(row.id)}">Abrir</button></div></div>`).join('');
   }
   async function refreshProjects() {
     const revision = ++listRevision;
@@ -262,7 +263,11 @@
         $('#projectStatus').textContent = mode === 'copy' ? 'Copia guardada · '+name : 'Nombre guardado.';
       });
     };
+    $('#deleteActive').onclick=()=>deleteProject(state.projectId);
+    $('#import10').onclick=()=>$('#filterFileInput').click();
     $('#projectList').onclick = event => {
+      const del=event.target.closest('[data-delete-project]');
+      if(del)return deleteProject(del.dataset.deleteProject);
       const id = event.target.closest('[data-open-project]')?.dataset.openProject;
       if (!id || id === state.projectId) return;
       projectTask(async () => {
@@ -615,7 +620,11 @@
   const groupTitle = group => group.list.label + ' · Tier ' + tierDisplayLabel(group.tier);
   const ownCount = () => Object.values(state.sounds).filter(meta => meta.id).length;
   function assignmentOrigin(name) {
-    if (state.sounds[name]?.excluded) return 'Original de NeverSink';
+    if(plan.effective[name]?.imported){
+      const choices=plan.imported.alternatives.get(name);
+      return choices?.size>1?'Según regla · '+[...choices].join(' / '):'Del archivo · según regla';
+    }
+    if (state.sounds[name]?.excluded) return imported()?'Original del archivo':'Original de NeverSink';
     if (state.sounds[name]) return 'Individual';
     return plan.byItem.get(name)?.map(groupTitle).join(' / ') || '';
   }
@@ -640,17 +649,17 @@
     if (!chosen) solo = '';
     const target = solo || groupTitle(selected);
     const own = solo ? state.sounds[solo] : audio;
-    const active = solo ? plan.forRule(solo, chosen.ruleIndices[0]) : audio;
+    const active = solo ? plan.forRule(solo, chosen.ruleIndices[0]) : audio||selected.sourceAudio;
     const excluded = members.filter(item => !item.key && state.sounds[item.name]).length;
     const hidden = members.filter(item => visibility(item) === 'hide').length;
     const assigned = Object.keys(state.tierSounds);
     const library = audioLibrary();
     const scope = solo ? 'OBJETO INDIVIDUAL' : 'GRUPO';
-    const status = active ? esc(active.fileName) : 'Audio original de NeverSink';
+    const status = active ? esc(active.fileName)+(active.imported?' · del archivo':'') : selected.tier.ruleIndices?.some(i=>plan.imported?.byIndex.has(i))?'Varios audios del archivo':'Audio de la base';
     const membersHtml = members.map(item => {
       const own = !item.key && state.sounds[item.name];
       const off = visibility(item) === 'hide';
-      const note = own?.excluded ? 'Original' : own ? 'Individual' : audio ? 'Grupo' : 'NeverSink';
+      const note = own?.excluded ? 'Original' : own ? 'Individual' : audio ? 'Grupo' : plan.forRule(item.key||item.name,item.ruleIndices[0])?.fileName||'Base';
       return `<button type="button" class="member ${off ? 'muted-member' : ''}" data-member="${esc(item.name)}"
         aria-pressed="${solo === item.name}" title="${esc(item.name)} · ${note}${off ? ' · Oculto' : ''}" ${item.key ? 'disabled' : ''}>
         ${itemArt(item.name,list.key)}<span>${esc(item.name)}</span>
@@ -661,7 +670,7 @@
     panel.dataset.group = selected.key;
     panel.innerHTML = `<div class="section-heading"><div><div class="panel-kicker">ASIGNACIÓN POR GRUPO</div><h3>Sonidos por tier</h3></div>
       <select class="compact-select" id="soundCategory" aria-label="Categoría de tier">${lists.map(l => `<option value="${esc(l.key)}" ${l===list?'selected':''}>${esc(l.label)}</option>`).join('')}</select></div>
-      <div class="audio-tiers">${tiers.map(g => `<button data-sound-tier="${esc(g.tier.key)}" aria-pressed="${g===selected}" style="--accent:${tierColor(g.tier)}"><strong>${esc(tierDisplayLabel(g.tier))}</strong> ${g.members.length} ${g.audio?'♫':''}</button>`).join('')}</div>
+      <div class="audio-tiers">${tiers.map(g => `<button data-sound-tier="${esc(g.tier.key)}" aria-pressed="${g===selected}" style="--accent:${tierColor(g.tier)}"><strong>${esc(tierDisplayLabel(g.tier))}</strong> ${g.members.length} ${g.audio||g.sourceAudio?'♫':''}</button>`).join('')}</div>
       <div class="audio-target">
         <div class="target-name">${solo ? itemArt(solo) : `<strong class="audio-badge" style="--accent:${tierColor(selected.tier)}">${esc(tierBadgeText(selected.tier))}</strong>`}
           <div><small>${scope}</small><h4>${esc(target)}</h4><span>${status}${solo && !own && audio ? ' · heredado del tier' : ''}</span></div></div>
@@ -711,9 +720,9 @@
 
   function excludeFromSounds(name) {
     const previous = state.sounds[name] || null;
-    const original = {excluded:true, fileName:'Original de NeverSink'};
+    const original = {excluded:true, fileName:imported()?'Original del archivo':'Original de NeverSink'};
     state.sounds[name] = original;
-    addActivity('sound', name, `Dejó el sonido original de NeverSink en ${name}.`,previous,original);
+    addActivity('sound', name, `Dejó el sonido de la base en ${name}.`,previous,original);
     showToast(`${name} · Sonido original`);
   }
 
@@ -771,7 +780,7 @@
     const matches = catalogue.filter(item => {
       if (familySelect.value && item.family !== familySelect.value) return false;
       const sound = plan.effective[item.name];
-      const searchable = [item.name, ...item.classes, ...item.rarities, ...item.rarityConditions, ...item.families];
+      const searchable = [item.name, sound?.fileName, ...(plan.imported?.alternatives.get(item.name)||[]), ...item.classes, ...item.rarities, ...item.rarityConditions, ...item.families];
       return searchable.join(' ').toLowerCase().includes(query) &&
         (filter === 'all' || (filter === 'assigned' ? !!sound : !sound));
     });
@@ -810,7 +819,7 @@
       $('#soundPaginationText').textContent = `Mostrando ${visible.length.toLocaleString('es-ES')} de ${list.length.toLocaleString('es-ES')} resultados.`;
       $('#loadMoreSoundsBtn').textContent = `Cargar 120 más (${remaining.toLocaleString('es-ES')} restantes)`;
     }
-    $('#soundSummaryTitle').textContent = `${Object.keys(state.tierSounds).length} grupos · ${ownCount()} sonidos individuales`;
+    $('#soundSummaryTitle').textContent = `${Object.keys(state.tierSounds).length} grupos · ${ownCount()} sonidos individuales${plan.imported?' · '+plan.imported.rows.length+' referencias del archivo':''}`;
   }
 
   async function addAudioToLibrary(file, source = 'Importado desde el ordenador', duration = null) {
@@ -1010,6 +1019,7 @@
   function tierDisplayLabel(tier) {
     if (!tier) return 'Sin tier';
     if (tier.custom) return tier.label;
+    if(tier.key?.startsWith('fb_'))return 'Excepción · '+tier.key.slice(3);
     if (tier.key === 'untiered') return 'Sin tier';
     const special = {
       s: 'S', a: 'A', b: 'B', c: 'C', d: 'D', e: 'E',
@@ -1346,7 +1356,7 @@
     const isSelector = item.kind === 'selector';
     const sound = plan.forRule(item.key,item.ruleIndices[0]);
     const facts = tierStyleSummary(style.visual, style.isHide).map(([icon, text]) => `<span class="dock-fact">${icon} ${esc(text)}</span>`).join('');
-    const soundFact = sound ? `<span class="dock-fact dock-fact-sound">♫ Tu sonido: ${esc(sound.fileName)}</span>` : '';
+    const soundFact = sound ? `<span class="dock-fact dock-fact-sound">♫ ${sound.imported?'Archivo':'Tu sonido'} · ${esc(sound.fileName)}</span>` : '';
     const subtitle = [...(item.classes || []), ...(item.rarities || [])].join(' · ') || (isSelector ? 'Regla genérica de NeverSink: afecta a todo el grupo' : 'BaseType de NeverSink');
     const buttons = tiers.map(tier => {
       const tierStyle = labelStyleFor(item, list, tier, item.originalTier);
@@ -1788,12 +1798,12 @@
   }
 
   function renderDownload() {
-    const sounds = ownCount() + Object.keys(state.tierSounds).length;
-    let included = null, error = '';
+    const sounds = (plan.imported?.rows.length||0) + ownCount() + Object.keys(state.tierSounds).length;
+    let included = null, error = '', warning='';
     if (state.filterText && $('#page-download').classList.contains('active')) {
       try {
         const preview = buildCustomizedFilter();
-        included = preview.audioFiles.length;
+        const refs=zipRefs(preview);included=refs.paths.size;if(refs.missing.length)warning='Sin vincular: '+refs.missing.join(', ');
         if (!editingRules && preview.unsupported.length) error = 'Comprueba los audios de ' + preview.unsupported.join(', ') + '. No se pueden aplicar sin alterar la regla.';
       }
       catch (reason) { error = reason.message; }
@@ -1804,7 +1814,7 @@
     $('#downloadHideStatus').textContent = `${overrides} ajustes`;
     $('#generateZipBtn').disabled = !state.filterText || !!error;
     $('#originalBtn').disabled = !state.filterText;
-    $('#downloadFeedback').textContent = error || (!state.filterText ? 'Carga primero un filtro.' : overrides ?
+    $('#downloadFeedback').textContent = error || warning || (!state.filterText ? 'Carga primero un filtro.' : overrides ?
       'El ZIP incluye cambios manuales. Revisa la lista de cambios activos antes de exportar.' :
       Object.keys(state.appearances||{}).length ? 'Se aplicarán las apariencias personalizadas a las reglas visibles coincidentes.' : included ? 'Visibilidad comprobada. Solo cambian los sonidos seleccionados.' : 'El .filter del ZIP será idéntico al archivo base.');
   }
@@ -1817,8 +1827,10 @@
     renderProtection();
     const catalogue = getCatalogue();
     plan = window.NonidosEngine.soundPlan(getFilterModel(),state);
+    if(imported())markSource(plan,getFilterModel());
+    showReport(getFilterModel());
     renderGroupSounds();
-    const soundsCount = ownCount() + Object.keys(state.tierSounds).length;
+    const soundsCount = (plan.imported?.rows.filter(x=>x.meta).length||0) + ownCount() + Object.keys(state.tierSounds).length;
     const hiddenCount = ruleSummary(state).length;
     $('#playerName').value = state.playerName || 'Jugador 1';
     $('#playerAvatar').textContent = (state.playerName || 'J').trim().charAt(0).toUpperCase() || 'J';
@@ -1888,6 +1900,10 @@
   }
 
   async function loadFilterFromGithub({newName,level = $('#strictnessSelect').value} = {}) {
+    if(!newName&&imported()){
+      if(!confirm('El archivo importado se guardará en Mis filtros. ¿Abrir NeverSink como un filtro nuevo?')){$('#strictnessSelect').value=state.strictness;return}
+      newName='NeverSink '+level+' · '+new Date().toLocaleString('es-ES');
+    }
     const id = ++loadId;
 
     const filename = STRICTNESS[level];
@@ -1970,9 +1986,154 @@
     }
   }
 
+  // Imported audio describes the source rules. Never turn it into overrides.
+  const imported = () => state.filterText && ['Archivo local','Importado'].includes(state.filterSource);
+  const levelOf = m => m.type.match(/^([0-6])(?:\b|_)/)?.[1];
+  function sourceRefs(text) {
+    const paths=[];
+    for(const m of text.matchAll(/^[ \t]*CustomAlertSound(?:Optional)?\s+(?:"([^"\r\n]+)"|([^\s#]+))/gmi))
+      for(const path of (m[1]||m[2]).split(';'))if(path.trim()&&!/^none$/i.test(path.trim()))paths.push(path.trim().replaceAll('\\','/'));
+    return [...new Set(paths)];
+  }
+  function lookupAudio(path) {
+    const key=s=>s.normalize('NFC').toLowerCase();
+    const name=key(path.split('/').pop());
+    const library=audioLibrary();
+    const matches=library.filter(m=>key(m.fileName)===name);
+    const exact=matches.filter(m=>m.fileName===path.split('/').pop());
+    const found=exact.length===1?exact[0]:matches.length===1?matches[0]:null;
+    return found?{...found,imported:true,path}:null;
+  }
+  function markSource(plan,model) {
+    const byIndex=new Map(),refs=new Map(),rows=[],alternatives=new Map();
+    for(const rule of model.rules){
+      for(const path of sourceRefs(rule.ruleLines.join('\n'))){
+        if(!refs.has(path))refs.set(path,lookupAudio(path));
+        const meta=refs.get(path);
+        rows.push({rule,path,meta});
+        if(meta&&!byIndex.has(rule.index))byIndex.set(rule.index,meta);
+      }
+    }
+    const original=plan.forRule;
+    plan.forRule=(name,i)=>original(name,i)||byIndex.get(i);
+    plan.imported={refs,rows,byIndex,alternatives};
+    for(const item of model.items){
+      for(const i of item.ruleIndices){
+        const r=model.rules[i];
+        if(byIndex.has(i)&&r.action.toLowerCase()==='show'){
+          const clip=byIndex.get(i);
+          plan.effective[item.name]??=clip;
+          if(!alternatives.has(item.name))alternatives.set(item.name,new Set());
+          alternatives.get(item.name).add(clip.fileName);
+        }
+        if(!r.ruleLines.slice(1).some(l=>!/^(\s*)(Class|BaseType|Set\w+|Play\w+|CustomAlertSound\w*|MinimapIcon|Disable\w+|Enable\w+)\b/i.test(l)))break;
+      }
+    }
+    for(const g of plan.groups.values()){
+      const indices=g.tier.ruleIndices||[];
+      const first=byIndex.get(indices[0]);
+      if(first&&indices.every(i=>byIndex.get(i)?.path===first.path))g.sourceAudio=first;
+    }
+  }
+  function zipRefs(result){
+    const paths=new Map(result.audioFiles.map(m=>['sounds/'+m.zipName,m]));
+    const missing=[];
+    for(const path of sourceRefs(result.text)){
+      if(paths.has(path))continue;
+      if(path.split('/').some(s=>!s||s==='.'||s==='..'||/[<>:"|?*\x00-\x1f]/.test(s))||!/\.(mp3|wav|ogg)$/i.test(path)){
+        missing.push(path);continue;
+      }
+      const meta=lookupAudio(path);
+      if(meta)paths.set(path,meta);else missing.push(path);
+    }
+    return {paths,missing};
+  }
+  let reportSource,reportLibrary;
+  function showReport(model){
+    const panel=$('#sourceReport');
+    panel.hidden=!imported();
+    if(panel.hidden){reportSource=null;panel.replaceChildren();return}
+    const {refs,rows}=plan.imported;
+    const library=audioLibrary().map(m=>m.id).join('|');
+    if(reportSource===model&&library===reportLibrary)return;
+    reportSource=model;reportLibrary=library;
+    const level=levelOf(model);
+    const missing=[...refs].filter(([,m])=>!m).map(([p])=>p);
+    const visibility=NonidosEngine.visibilityIndex(model);
+    const explicit=model.rules.filter(r=>r.action.toLowerCase()==='hide'&&r.tier?.startsWith('fb_')).flatMap(r=>r.baseTypes);
+    const hidden=model.items.filter(i=>visibility(i)==='hide').map(i=>i.name);
+    const chips=names=>names.map(n=>`<span>${esc(n)}</span>`).join('');
+    const section=(label,names)=>`<details><summary>${esc(label)} · ${names.length}</summary><div class="impNames">${chips(names)}</div></details>`;
+    panel.innerHTML=`<div class="panel-kicker">ARCHIVO IMPORTADO · ${esc(model.type||'NIVEL SIN IDENTIFICAR')}</div>
+      <h3>${esc(state.filterFileName)}</h3>
+      <div class="impNumbers"><strong>${model.showRuleCount} reglas Show</strong><strong>${model.hideRuleCount} reglas Hide</strong><strong>${refs.size-missing.length}/${refs.size} audios encontrados</strong></div>
+      <p>Estado del archivo al importarlo. Tus ediciones se ven en Sonidos y Tierlists. La comparación usa las bases con nombre exacto. Las reglas generales y las condiciones pueden cambiar el resultado en el juego.</p>
+      ${missing.length?`<p class="impWarn">Faltan archivos o hay nombres duplicados. Revisa la biblioteca antes de exportar.</p>${section('Sin vincular',missing)}`:''}
+      ${explicit.length?section('Ocultaciones en reglas sin tier',explicit):''}
+      <div id="impDiff" role="status"></div>
+      <div class="project-buttons"><button class="button button-outline" id="impRetry">Comparar con NeverSink</button><button class="button button-quiet" id="impChoose">Elegir original .filter</button><input id="impBase" type="file" accept=".filter" hidden></div>
+      ${section('Ocultos en el archivo',hidden)}
+      <details><summary>Reglas de ocultación · ${model.hideRuleCount}</summary><div class="impScroll">${model.rules.filter(r=>r.action.toLowerCase()==='hide').map(r=>`<div><b>Línea ${r.start+1}</b> ${esc(r.ruleLines.slice(1).filter(l=>!/^\s*(Set|Play|Disable|Enable|Minimap|Custom)/i.test(l)).join(' · ')||'Sin condiciones')}</div>`).join('')}</div></details>
+      <details><summary>Asignaciones de audio · ${new Set(rows.map(r=>r.rule.index)).size} reglas</summary>
+      <div class="impScroll">${rows.map(({rule:r,path,meta})=>`<div>${meta?`<button class="icon-button" data-sourceplay="${esc(meta.id)}" aria-label="Escuchar ${esc(path)}">▶</button>`:'⚠'} <b>${esc(path)}</b> · ${esc(r.typeTags.join(' / ')||'Excepción')} ${esc(r.tier||'')} · línea ${r.start+1}<p>${esc(r.ruleLines.slice(1).filter(l=>!/^\s*(Set|Play|Disable|Enable|Minimap|Custom)/i.test(l)).join(' · '))}</p></div>`).join('')}</div></details>`;
+    panel.onclick=e=>{const b=e.target.closest('[data-sourceplay]');if(b)playLibraryAudio(b.dataset.sourceplay)};
+    const output=$('#impDiff');
+    let seq=0;
+    async function compare(file){
+      const token=++seq;
+      output.textContent='Comparando con el original…';
+      try{
+        if(!file&&!level)throw Error('Nivel desconocido. Elige el archivo original para comparar.');
+        let base;
+        if(file)base=NonidosEngine.parseFilterModel(await decodeFilter(file));
+        else{
+          let res;
+          try{res=await fetchSource(REPO+encodeURIComponent(STRICTNESS[level]),false)}
+          catch{res=await fetchSource('/api/neversink/'+level,true)}
+          base=validateSource(res.text,level).model;
+        }
+        if(token!==seq)return;
+        if(!base.rules.length||!base.items.length)throw Error('El original no contiene bases comparables.');
+        if(level&&levelOf(base)&&levelOf(base)!==level)throw Error('Selecciona el mismo nivel de exigencia.');
+        const baseline=NonidosEngine.visibilityIndex(base);
+        const was=new Map(base.items.map(i=>[i.name,baseline(i)]));
+        const changes=(from,to)=>model.items.filter(i=>was.get(i.name)===from&&visibility(i)===to).map(i=>i.name);
+        const same=model.version&&model.version===base.version&&level&&level===levelOf(base);
+        output.innerHTML=`<p class="${same?'':'impWarn'}">${esc(file?.name||'NeverSink actual')} · ${esc(base.version||'sin versión')} frente a ${esc(model.version||'sin versión')}${same?'':' · Referencia aproximada. Las diferencias pueden deberse a la versión o al nivel.'}</p>`+
+          section('Antes visibles, ahora ocultos',changes('show','hide'))+
+          section('Antes condicionales, ahora ocultos',changes('mixed','hide'))+
+          section('Antes ocultos, ahora visibles',changes('hide','show'))+
+          section('Ocultos sin referencia exacta',hidden.filter(n=>!was.has(n)));
+      }catch(e){if(token===seq)output.textContent='Sin comparación. '+e.message}
+    }
+    $('#impRetry').onclick=()=>compare();
+    $('#impChoose').onclick=()=>$('#impBase').click();
+    $('#impBase').onchange=e=>{const f=e.target.files[0];if(f)compare(f);e.target.value=''};
+    compare();
+  }
+  function emptyProject(name){
+    return {projectId:makeId(),projectName:name,filterText:'',filterVersion:'',filterFileName:'',filterSource:'',strictness:'6',
+      sounds:{},tierSounds:{},customTiers:{},appearances:{},tierOverrides:{},itemOverrides:{},groupOverrides:{},hidden:[],hideTierFrom:'',activities:[]};
+  }
+  function deleteProject(id){
+    const active=id===state.projectId;
+    const title=active?state.projectName:projectRows.find(p=>p.id===id)?.name;
+    if(!title||!confirm('¿Borrar «'+title+'» de este navegador? Se perderán sus cambios locales. Los filtros del grupo y la biblioteca seguirán intactos.'))return;
+    projectTask(async()=>{
+      await projectStore((docs,rows)=>{docs.delete(id);rows.delete(id)});
+      if(active){
+        Object.assign(state,pick(emptyProject('Mi filtro 1'),projectKeys));
+        ++loadId;protectRules();resetViews();$('#loadStatus').textContent='Importa un filtro o crea uno nuevo.';
+        updateApp();
+      }
+      $('#projectStatus').textContent='Filtro local eliminado.';
+    });
+  }
+
+
   async function loadFilterFile(file) {
     if (!file) return;
-    if (!file.name.toLowerCase().endsWith('.filter')) { showToast('Selecciona un archivo con extensión .filter.', true); return; }
+    if (!file.name.toLowerCase().endsWith('.filter')) throw Error('Selecciona un archivo con extensión .filter.');
     const id = ++loadId;
     $('#loadGithubBtn').disabled = false;
     try {
@@ -1980,21 +2141,18 @@
       if (id !== loadId) return;
       const model = window.NonidosEngine.parseFilterModel(text);
       if (!model.rules.length || !model.groups.length) throw new Error('No se han detectado bloques Show/Hide válidos en el archivo.');
-      const catalogue = model.items;
-      const previous = state.filterFileName || 'Sin filtro';
-      protectRules();
-      state.filterText = text;
-      resetViews();
-      state.strictness = Object.keys(STRICTNESS_TYPES).find(n => STRICTNESS_TYPES[n] === model.type) || state.strictness;
-      state.filterSource = 'Archivo local';
-      state.filterFileName = file.name;
-      state.filterVersion = (text.match(/^#\s*VERSION:\s*(.+)$/mi) || [])[1]?.trim() || 'versión local';
-      cachedFilterText = text; cachedFilterModel = model;
-      addActivity('filter', 'Filtro base', `Subió ${file.name} (${state.filterVersion}; ${catalogue.length} bases/objetos detectados).`, previous, file.name);
-      $('#loadStatus').textContent = `Cargado desde tu equipo: ${state.filterVersion} · ${catalogue.length} BaseType · ${model.groups.length} secciones · ${model.genericRuleCount} reglas genéricas.`;
-      showToast('Filtro cargado correctamente.');
+      const base=file.name.replace(/\.filter$/i,'').trim().slice(0,50)||'Importado';
+      const names=new Set([state.projectName,...projectRows.map(r=>r.name)]);
+      let name=base,n=2;
+      while(names.has(name))name=base+' ('+(n++)+')';
+      const doc={...emptyProject(name),filterSource:'Importado',filterFileName:file.name,filterText:text,
+        filterVersion:model.version||'versión local',strictness:levelOf(model)||state.strictness,
+        activities:[{id:makeId(),type:'filter',target:'Filtro base',detail:'Importó '+file.name,actor:currentActor(),timestamp:new Date().toISOString()}]};
+      await switchProject(doc);
+      $('#loadStatus').textContent='Importado · '+model.items.length+' bases · '+model.rules.length+' reglas.';
+      $('#sourceReport').scrollIntoView({block:'nearest'});
     } catch (error) {
-      showToast(error.message || 'No se pudo leer el filtro.', true);
+      $('#projectStatus').textContent='Importación cancelada. '+error.message;showToast(error.message || 'No se pudo leer el filtro.', true);
     }
   }
 
@@ -2009,10 +2167,12 @@
         { name: 'README-INSTALACION.txt', data: new TextEncoder().encode(makeInstallReadme(baseName)) }
       ];
       const missingSounds = [];
-      for (const meta of generated.audioFiles) {
+      const {paths,missing}=zipRefs(generated);
+      if(missing.length&&!confirm('No se incluirán estos audios: '+missing.join(', ')+'. Se conservan las referencias originales. ¿Descargar igualmente?'))return;
+      for (const [path,meta] of paths) {
         const stored = await getAudio(meta.id);
         if (!stored?.blob) { missingSounds.push(meta.fileName); continue; }
-        entries.push({ name: `sounds/${meta.zipName}`, data: stored.blob });
+        entries.push({ name: path, data: stored.blob });
       }
       if (missingSounds.length) throw new Error(`Faltan archivos de audio guardados: ${missingSounds.join(', ')}. Vuelve a asignarlos antes de exportar.`);
       if (generated.unsupported.length) showToast(`Aviso: ${generated.unsupported.length} sonidos no coinciden con reglas visibles del filtro y no se aplicarán.`, true);
@@ -2021,7 +2181,7 @@
       const anchor = document.createElement('a');
       anchor.href = url; anchor.download = `${baseName}.zip`; document.body.appendChild(anchor); anchor.click(); anchor.remove();
       setTimeout(() => URL.revokeObjectURL(url), 3000);
-      $('#downloadFeedback').textContent = `ZIP generado: ${entries.length} archivos · ${generated.audioFiles.length} audios · ${generated.matchedSounds.length} entradas personalizadas · ${generated.hiddenCount} ocultaciones · ${generated.shownCount} recuperaciones.`;
+      $('#downloadFeedback').textContent = `ZIP generado: ${entries.length} archivos · ${paths.size} audios · ${generated.matchedSounds.length} entradas personalizadas · ${generated.hiddenCount} ocultaciones · ${generated.shownCount} recuperaciones.`;
       showToast(`ZIP generado correctamente (${entries.length} archivos, ${generated.ruleOverrideCount} reglas de excepción).`);
     } catch (error) {
       console.error(error);
@@ -2035,13 +2195,13 @@
       `1. Cierra Path of Exile 2 antes de sustituir archivos.\n` +
       `2. Extrae el contenido de este ZIP en:\n` +
       `%USERPROFILE%\\Documents\\My Games\\Path of Exile 2\\\n\n` +
-      `3. Mantén juntos el archivo ${filterName}.filter y la carpeta sounds.\n` +
+      `3. Mantén juntos el archivo ${filterName}.filter y todos los audios, conservando las subcarpetas del ZIP.\n` +
       `4. Abre Path of Exile 2 y ve a Opciones > Interfaz > Filtro de objetos.\n` +
       `5. Selecciona ${filterName}.filter.\n\n` +
-      `Este archivo fue generado por Ñonidos a partir de un filtro de NeverSink.\n` +
-      `El comportamiento original de NeverSink se conserva si no configuras excepciones.\n` +
+      `Este archivo fue generado por Ñonidos a partir de tu filtro base.\n` +
+      `El comportamiento del archivo original se conserva si no configuras excepciones.\n` +
       `Cambios manuales de tier o visibilidad: ${ruleSummary(state).length}.\n` +
-      `Los sonidos personalizados requieren la carpeta sounds junto al .filter y solo funcionan en PC.\n`;
+      `En PC, mantén los nombres y rutas de los audios tal como aparecen en el filtro.\n`;
   }
 
   function exportHistory() {
@@ -2474,7 +2634,7 @@
     $('#loadGithubBtn').addEventListener('click', loadFilterFromGithub);
     $('#strictnessSelect').addEventListener('change', loadFilterFromGithub);
     $('#uploadFilterBtn').addEventListener('click', () => $('#filterFileInput').click());
-    $('#filterFileInput').addEventListener('change', event => { loadFilterFile(event.target.files[0]); event.target.value = ''; });
+    $('#filterFileInput').addEventListener('change', event => { const file=event.target.files[0];if(file)projectTask(()=>loadFilterFile(file)); event.target.value = ''; });
     $('#currencySearch').addEventListener('input', () => { soundDisplayLimit = 120; renderSoundTable(); });
     for (const id of ['soundFilterSelect', 'soundFamily']) {
       $('#' + id).addEventListener('change', () => { soundDisplayLimit = 120; renderSoundTable(); });
@@ -2609,7 +2769,7 @@
 
   function init() {
     const status = $('#loadStatus');
-    if (window.NonidosEngine?.build !== '0.9.9' || !$('#soundFamily') || !$('#tierVisibility')) {
+    if (window.NonidosEngine?.build !== '0.10.0' || !$('#soundFamily') || !$('#tierVisibility')) {
       status.textContent = 'Faltan archivos o hay versiones mezcladas. Recarga la página para obtener la última versión.';
       $('#loadGithubBtn').disabled = true;
       return;

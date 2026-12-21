@@ -12,7 +12,7 @@ const option = (text,value)=>new Option(text,value);
 const label = e => tierDisplayLabel(e.tier);
 const fmt = n => n>0 ? n.toLocaleString('es-ES',{maximumSignificantDigits:4}) : '0';
 const view = e => mine ? e.live : e.base;
-const changed = e => e.live.status!==e.base.status || e.live.tier!==e.base.tier || !!e.live.audio;
+const changed = e => e.live.status!==e.base.status || e.live.tier!==e.base.tier || !!e.live.audio&&!e.live.audio.imported;
 function arena(){
  let seed=3514
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
@@ -74,7 +74,7 @@ function catalogue() {
         style=labelStyleFor({name:n,visual:show?.visual||{}},list,{key:first.key,visual:{}},first.key);
       }
       // A shared tier style may include another rule's alert. Use the actual rule for audio.
-      base.ruleAudio=model.rules[index].visual;
+      base.ruleAudio=model.rules[index].visual;base.audio=plan.imported?.byIndex.get(index);
       const live={tier,status:custom(item),audio:plan.forRule(n,index),style,
         ruleAudio:style===base.style || tier===first&&!restricted ? base.ruleAudio : style.visual};
       const entry={id,n,list,item,tier,base,live,restricted,line:model.rules[index].start+1};
@@ -262,7 +262,7 @@ function inspect(e){
   $('#simArt').innerHTML=itemArt(name,e.list.key);
   $('#name').textContent=name;
   $('#tags').textContent=e.list.label+' · '+tierDisplayLabel(v.tier)+' · '+statuses[vis];
-  const audio=v.audio ? (state.sounds[name]?'Individual':'Grupo')+' · '+v.audio.fileName :
+  const audio=v.audio ? (v.audio.imported?'Archivo':state.sounds[name]?'Individual':'Grupo')+' · '+v.audio.fileName :
     alertLabel(v.ruleAudio);
   const note=mine&&e.restricted?'La restricción '+(state.itemOverrides[name]?'individual':'de grupo')+' tiene prioridad. ':'';
   $('#reason').textContent='Base · línea '+e.line+'. '+note+(vis==='show'?audio:vis==='hide'?'Oculto, sin sonido.':'Depende de las condiciones de la regla. Sin sonido.');

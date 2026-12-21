@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#060606">
   <title>Ñonidos — Filtros y sonidos de PoE2</title>
   <link rel="icon" type="image/svg+xml" href="assets/onda.svg">
-  <link rel="stylesheet" href="styles.css?v=0.9.9">
-  <link rel="stylesheet" href="simulator.css?v=0.9.9">
-<link rel="stylesheet" href="equipo.css?v=0.9.9"></head>
+  <link rel="stylesheet" href="styles.css?v=0.10.0">
+  <link rel="stylesheet" href="simulator.css?v=0.10.0">
+<link rel="stylesheet" href="equipo.css?v=0.10.0"></head>
 <body hidden>
   <div class="app-shell">
     <aside class="sidebar">
@@ -42,7 +42,7 @@
 
       <div class="sidebar-bottom">
         <div class="sidebar-status"><span class="status-dot"></span><span>Guardado en este navegador</span></div>
-        <div class="sidebar-footer">ÑONIDOS <span>BUILD 0.9.9</span></div>
+        <div class="sidebar-footer">ÑONIDOS <span>BUILD 0.10.0</span></div>
       </div>
     </aside>
 
@@ -86,7 +86,7 @@
                 <p id="projectInfo"></p>
               </div>
               <div class="project-buttons">
-                <button class="button button-quiet" id="renameProject">Renombrar</button>
+                <button id="deleteActive" class="button button-quiet del10" hidden>Borrar activo</button><button class="button button-outline" id="import10">Importar .filter</button><button class="button button-quiet" id="renameProject">Renombrar</button>
                 <button class="button button-outline" id="copyProject">Guardar copia</button>
                 <button class="button button-primary" id="newProject">＋ Nuevo desde NeverSink</button>
               </div>
@@ -94,6 +94,7 @@
             <div id="projectList"></div>
             <p id="projectStatus" role="status"></p>
           </section>
+          <section class="panel" id="sourceReport" hidden></section>
           <dialog id="projectDialog" aria-labelledby="projectAction">
             <form id="projectForm">
               <div class="panel-kicker">MIS FILTROS</div>
@@ -131,8 +132,8 @@
                 <div class="select-wrap"><select id="strictnessSelect">
                   <option value="0">0 · Soft</option><option value="1">1 · Regular</option><option value="2">2 · Semi-Strict</option><option value="3">3 · Strict</option><option value="4">4 · Very Strict</option><option value="5">5 · Uber Strict</option><option value="6" selected>6 · Uber Plus Strict</option>
                 </select><span>⌄</span></div>
-                <div class="filter-buttons"><button class="button button-primary" id="loadGithubBtn">↻ Actualizar desde NeverSink</button><button class="button button-outline" id="uploadFilterBtn">Subir .filter</button><input id="filterFileInput" type="file" accept=".filter,text/plain" hidden></div>
-                <div class="microcopy" id="loadStatus" role="status" aria-live="polite">Iniciando Ñonidos 0.9.9… Si este mensaje permanece, descomprime el ZIP completo en una carpeta nueva.</div>
+                <div class="filter-buttons"><button class="button button-primary" id="loadGithubBtn">↻ Actualizar desde NeverSink</button><button class="button button-outline" id="uploadFilterBtn">Importar .filter</button><input id="filterFileInput" type="file" accept=".filter,text/plain" hidden></div>
+                <div class="microcopy" id="loadStatus" role="status" aria-live="polite">Iniciando Ñonidos 0.10.0… Si este mensaje permanece, descomprime el ZIP completo en una carpeta nueva.</div>
               </div>
             </div>
 
@@ -353,7 +354,7 @@
           <div class="download-layout"><div class="panel download-main"><div class="download-art"><div class="download-file">.FILTER</div><div class="download-spark">✦</div></div><div class="panel-kicker">PAQUETE PERSONALIZADO</div><h2>Tu filtro está casi listo.</h2><p>El ZIP incluye tus sonidos. Puedes descargar el archivo base por separado, sin ninguna personalización.</p><div class="download-checks"><div><span class="check-icon">✓</span><span>Filtro base de NeverSink</span><b id="downloadBaseStatus">Pendiente</b></div><div><span class="check-icon">✓</span><span>Sonidos personalizados</span><b id="downloadSoundStatus">0 archivos</b></div><div><span class="check-icon">✓</span><span>Cambios de tier o visibilidad</span><b id="downloadHideStatus">0 ajustes</b></div></div><label class="field-label" for="downloadName">NOMBRE DEL FILTRO</label><input id="downloadName" class="text-input" value="Ñonidos - Grupo PoE2" maxlength="50"><button class="button button-primary button-full download-cta" id="generateZipBtn" disabled>↓ Generar ZIP del filtro</button><button class="button button-outline button-full" id="originalBtn" disabled>↓ Descargar .filter original sin cambios</button><div class="download-feedback" id="downloadFeedback">Carga un filtro real de NeverSink para activar la exportación.</div></div><div class="panel install-panel"><div class="panel-kicker">INSTALACIÓN EN WINDOWS</div><h3>¿Dónde va el ZIP?</h3><p>Extrae el contenido directamente en la carpeta de filtros de Path of Exile 2.</p><div class="path-box"><span>CARPETA DE DESTINO</span><code>%USERPROFILE%\Documents\My Games\Path of Exile 2</code><button id="copyPathBtn" title="Copiar ruta">▢</button></div><ol class="install-steps"><li><span>1</span><div><strong>Descarga y extrae</strong><p>Descomprime el ZIP en la carpeta indicada.</p></div></li><li><span>2</span><div><strong>Comprueba los archivos</strong><p>El .filter y la carpeta <code>sounds/</code> deben quedar juntos.</p></div></li><li><span>3</span><div><strong>Selecciona el filtro</strong><p>En PoE2: Opciones → Interfaz → Filtro de objetos.</p></div></li></ol><div class="install-note"><span>i</span> No sobrescribas el filtro original de NeverSink. Ñonidos generará un archivo independiente.</div></div></div>
         </section>
 
-        <footer class="app-footer"><span>ÑONIDOS <b>0.9.9</b></span><span>Hecho para vuestro grupo de PoE2</span><a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" target="_blank" rel="noreferrer">NeverSink en GitHub ↗</a></footer>
+        <footer class="app-footer"><span>ÑONIDOS <b>0.10.0</b></span><span>Hecho para vuestro grupo de PoE2</span><a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" target="_blank" rel="noreferrer">NeverSink en GitHub ↗</a></footer>
       </div>
     </main>
   </div>
@@ -371,14 +372,14 @@
     <nav><button data-view="filters">Filtros compartidos</button><button data-view="admins">Administración</button></nav>
     <div role="status" id="msg97"></div><div id="body97"></div>
   </dialog>
-  <script type="text/plain" src="equipo.js?v=0.9.9"></script>
-  <script type="text/plain" src="assets/icons.js?v=0.9.9"></script>
-  <script type="text/plain" src="filter-engine.js?v=0.9.9"></script>
-  <script type="text/plain" src="zip.js?v=0.9.9"></script>
-  <script type="text/plain" src="sound-studio.js?v=0.9.9"></script>
-  <script type="text/plain" src="market.js?v=0.9.9"></script>
-  <script type="text/plain" src="simulator.js?v=0.9.9"></script>
+  <script type="text/plain" src="equipo.js?v=0.10.0"></script>
+  <script type="text/plain" src="assets/icons.js?v=0.10.0"></script>
+  <script type="text/plain" src="filter-engine.js?v=0.10.0"></script>
+  <script type="text/plain" src="zip.js?v=0.10.0"></script>
+  <script type="text/plain" src="sound-studio.js?v=0.10.0"></script>
+  <script type="text/plain" src="market.js?v=0.10.0"></script>
+  <script type="text/plain" src="simulator.js?v=0.10.0"></script>
 
-  <script type="text/plain" src="app.js?v=0.9.9"></script>
+  <script type="text/plain" src="app.js?v=0.10.0"></script>
 </body>
 </html>

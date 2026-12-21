@@ -98,7 +98,7 @@
   function parseRuleVisual(ruleLines) {
     const values = {};
     for (const line of ruleLines.slice(1)) {
-      const match = /^\s*(SetFontSize|SetTextColor|SetBorderColor|SetBackgroundColor|PlayAlertSound(?:Positional)?|CustomAlertSound|PlayEffect|MinimapIcon)\b\s*(.*)$/i.exec(line);
+      const match = /^\s*(SetFontSize|SetTextColor|SetBorderColor|SetBackgroundColor|PlayAlertSound(?:Positional)?|CustomAlertSound(?:Optional)?|PlayEffect|MinimapIcon)\b\s*(.*)$/i.exec(line);
       if (!match) continue;
       const key = match[1].toLowerCase();
       const rest = match[2].trim();
@@ -107,7 +107,7 @@
       else if (key === 'setbordercolor') values.borderColor = rest.split(/\s+/).slice(0, 4).map(Number);
       else if (key === 'setbackgroundcolor') values.backgroundColor = rest.split(/\s+/).slice(0, 4).map(Number);
       else if (key.startsWith('playalertsound')) values.alertSound = rest;
-      else if (key === 'customalertsound') values.customAlertSound = rest;
+      else if (key.startsWith('customalertsound')) values.customAlertSound = rest;
       else if (key === 'playeffect') {
         values.effect = rest.split(/\s+/)[0] || '';
         values.effectTemporary = /\bTemp\b/i.test(rest);
@@ -281,6 +281,15 @@
 
     // Build visual tierlists from NeverSink's own $type/$tier annotations.
     // The catalog is data-driven: no hard-coded item names or value assignments.
+    // Untagged FilterBlade exceptions precede the regular tiers. Preserve their order and original headers.
+    for(const r of rules){
+      if(r.typeTags.length||!r.baseTypes.length)continue;
+      const conditional=lines.slice(Math.max(0,r.start-3),r.start).some(l=>/^\s*#\s*FilterBlade: Conditional Entry/i.test(l));
+      const next=conditional&&rules.slice(r.index+1).find(x=>x.typeTags.length);
+      const related=next&&next.parentId===r.parentId&&next.waypoint?.id===r.waypoint?.id;
+      r.typeTags=related?[next.typeTags[0]]:['imported'];
+      r.tier=r.tier||'fb_'+(r.start+1);
+    }
     const tierListMap = new Map();
     for (const rule of rules) {
       if (!rule.typeTags.length) continue;
@@ -421,13 +430,13 @@
   }
 
   function isDisplayLine(line) {
-    return /^\s*(SetFontSize|SetTextColor|SetBorderColor|SetBackgroundColor|PlayAlertSound(?:Positional)?|CustomAlertSound|DisableDropSound|PlayEffect|MinimapIcon|PlayAnimation|Beam|PlayMapIcon|Continue)\b/i.test(line);
+    return /^\s*(SetFontSize|SetTextColor|SetBorderColor|SetBackgroundColor|PlayAlertSound(?:Positional)?|CustomAlertSound(?:Optional)?|DisableDropSound|PlayEffect|MinimapIcon|PlayAnimation|Beam|PlayMapIcon|Continue)\b/i.test(line);
   }
 
   function styleLinesFromRule(rule, customSound = false) {
     return rule.ruleLines.slice(1).filter(line => {
       if (!isDisplayLine(line) || /^\s*Continue\b/i.test(line)) return false;
-      if (customSound && /^\s*(PlayAlertSound(?:Positional)?|CustomAlertSound|DisableDropSound)\b/i.test(line)) return false;
+      if (customSound && /^\s*(PlayAlertSound(?:Positional)?|CustomAlertSound(?:Optional)?|DisableDropSound)\b/i.test(line)) return false;
       return true;
     });
   }
@@ -519,7 +528,7 @@
         const quoted = `"${String(itemName).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
         output.push(`${indent}BaseType == ${quoted}`);
         foundBaseType = true;
-      } else if (/^\s*(PlayAlertSound(?:Positional)?|CustomAlertSound|DisableDropSound)\b/i.test(line)) {
+      } else if (/^\s*(PlayAlertSound(?:Positional)?|CustomAlertSound(?:Optional)?|DisableDropSound)\b/i.test(line)) {
         continue;
       } else {
         output.push(line);
@@ -1005,7 +1014,7 @@
   global.NonidosEngine = {
     appearanceKey, applyAppearance,
     buildOriginalFilter, verifyOriginalRules,
-    build: '0.9.9',
+    build: '0.10.0',
     soundPlan,
     visibilityIndex,
     parseFilterModel,

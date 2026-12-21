@@ -846,3 +846,19 @@ body:has(#soundPicker[open]){overflow:hidden}
 .editing-look .dock-label{border-radius:1px}
 .editing-look .chip-mark{display:none}
 @media(max-width:850px){#tierDock.editing-look{grid-template-columns:1fr;max-height:82dvh}.editing-look .dock-preview{gap:6px;padding:10px}.editing-look .item-art{display:none}.look-scope{gap:8px}}
+
+.del10{color:#ffac9f!important}.del10:hover{background:#402322!important}
+#sourceReport{margin:0 0 20px;overflow-wrap:anywhere;line-height:1.55}
+#sourceReport[hidden],#deleteActive[hidden]{display:none}
+#sourceReport h3{margin:5px 0 12px}
+#sourceReport p{color:#bcbec4;margin:8px 0;font-size:13px}
+#sourceReport .impWarn{color:#f3be7b}
+#sourceReport details{border-top:1px solid #303132;padding:10px 0;font-size:14px}
+#sourceReport summary{cursor:pointer;font-weight:600}
+#sourceReport summary:hover{color:#b3fa76}
+#sourceReport .project-buttons{margin:10px 0 16px}
+.impNames,.impNumbers{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.impNames,.impScroll{max-height:300px;overflow:auto}
+.impNames span,.impNumbers strong{background:#222425;border-radius:6px;padding:4px 9px;font-size:13px}
+.impNumbers strong{background:#213127;color:#b3fa76}
+.impScroll>div{border-bottom:1px solid #333;padding:10px 0;font-size:13px}
