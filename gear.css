@@ -1,0 +1,56 @@
+.sidebar{overflow-y:auto;scrollbar-width:thin}
+#page-gear{--leaf:#b5f878;--line:#313335;--soft:#a5a9a8;font-size:14px;line-height:1.5;overflow-wrap:anywhere;container-type:inline-size}
+#page-gear :is(h1,h2,h3,p){margin:0}
+#page-gear h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1.3px}
+#page-gear h2{font-size:19px;letter-spacing:-.4px}
+#page-gear h3{margin:10px 0;font-size:16px}
+#page-gear p{font-size:13px;color:var(--soft);margin:10px 0}
+#page-gear small{display:block;color:var(--soft);font:11px/1.6 monospace;letter-spacing:.7px}
+#page-gear .grow,#page-gear .gtools,#page-gear footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#page-gear .grow{justify-content:space-between}
+#page-gear .gtitle{margin-bottom:20px}
+#page-gear :is(button,input,textarea,select,a){font:inherit;font-size:13px;border:1px solid #393a3d;border-radius:9px;background:#1e1f21;color:#eee;padding:10px 13px;min-width:0;max-width:100%;text-decoration:none}
+#page-gear :is(button,select,a){cursor:pointer;font-weight:650}
+#page-gear :is(button,a):hover,#page-gear button[aria-pressed=true]{border-color:var(--leaf);background:#253226;color:var(--leaf)}
+#page-gear button.hot{background:var(--leaf);color:#15200f;border-color:transparent}
+#page-gear button.hot:hover{background:#ceffa3}
+#page-gear :is(.gcard,.gintro,dialog){padding:20px;background:#131415;border:1px solid var(--line);border-radius:16px;color:#fafafa;min-width:0}
+#page-gear .gintro{text-align:center;background:radial-gradient(ellipse at 50% 10%,#233124,transparent 70%),#121313;padding:clamp(26px,7vw,100px) 20px}
+#page-gear .gintro p{max-width:520px;margin:12px auto 24px;font-size:15px}
+#page-gear .gicons{display:flex;justify-content:center;align-items:center;gap:2%;margin:0 auto 30px}
+#page-gear .gicons img{width:16%;max-width:82px;height:100px;object-fit:contain;filter:drop-shadow(0 6px 6px #000)}
+#page-gear .gprofile{margin-bottom:14px;background:linear-gradient(110deg,#19251c,#141515);border-color:#304031}
+#page-gear .gprofile p{margin:5px 0 0}
+#page-gear .gprofile select{font-size:17px}
+#page-gear .gprofile b,#page-gear .plus{color:var(--leaf)}
+#page-gear :is(.minus,.bad,.gerror){color:#ffa092}
+#page-gear .glayout{display:grid;grid-template-columns:minmax(320px, .76fr) minmax(0,1.24fr);gap:14px;margin-bottom:14px;scroll-margin:80px}
+#page-gear .gslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:15px 0}
+#page-gear .gslots button{background:radial-gradient(ellipse at top,#25272a,#101011);padding:8px 2px;font-size:12px}
+#page-gear .gslots button[aria-pressed=true]{background:radial-gradient(ellipse at top,#3c5036,#172016);border-color:var(--leaf)}
+#page-gear .gslots button:last-child{grid-column:2}
+#page-gear .gslots img{width:80%;height:62px;object-fit:contain;display:block;margin:auto;filter:drop-shadow(0 3px 4px #000)}
+#page-gear .empty img{opacity:.33;filter:grayscale(1)}
+#page-gear .gres,#page-gear .gpair,#page-gear .gfields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+#page-gear .gres{grid-template-columns:repeat(4,1fr);font-size:12px;color:#bbb}
+#page-gear .gres b{display:block;color:white}
+#page-gear .gpair>div{padding:14px;background:#0d0e0e;border:1px solid #303134;border-radius:12px}
+#page-gear .gpair button,#page-gear .gpair select{margin:6px 4px 0 0}
+#page-gear .gstat,#page-gear .gline,#page-gear .grank{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:7px;text-align:right;align-items:center;border-bottom:1px solid #29292b;padding:10px 0;font-variant-numeric:tabular-nums}
+#page-gear .gstat>:first-child,#page-gear .gline>:first-child,#page-gear .grank>:first-child{text-align:left}
+#page-gear .ghead{color:#999;font-size:12px}
+#page-gear .grank{grid-template-columns:1fr auto auto;width:100%;padding:12px;gap:18px;margin:8px 0}
+#page-gear .gline{grid-template-columns:1.4fr 1fr 1fr}
+#page-gear summary{cursor:pointer;margin-top:18px}
+#page-gear dialog{width:min(640px,95vw);max-height:88dvh;margin:auto;overscroll-behavior:contain;color-scheme:dark}
+#page-gear dialog::backdrop{background:#000c}
+#page-gear dialog label{display:grid;gap:5px;font-size:12px;color:#ccc}
+#page-gear dialog :is(input,textarea){background:#090a0b;width:100%}
+#page-gear dialog textarea{height:115px;resize:vertical;margin:10px 0;display:block}
+#page-gear dialog footer{justify-content:flex-end;position:sticky;bottom:-20px;background:#131415;padding:14px 0;border-top:1px solid #333}
+#page-gear .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+@container (max-width:820px){#page-gear .glayout{grid-template-columns:minmax(0,1fr)}#page-gear .gres{grid-template-columns:1fr 1fr}}
+@container (max-width:500px){#page-gear .gpair{grid-template-columns:1fr}#page-gear .gstat{font-size:11px;gap:3px}#page-gear .gcard{padding:12px}#page-gear .grank{gap:6px;font-size:12px}#page-gear .grow>div{max-width:100%}#page-gear .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#page-gear .gslots button{font-size:10px}}
+.nav-item[data-page=gear][hidden],body:has(#page-gear.active) :is(#localNotice,#protection,.sidebar-status){display:none!important}
+.gsetting{display:flex;align-items:center;gap:8px;font-size:13px;color:#b9babb;margin:22px 0}
+.gsetting input{accent-color:#b5f878;width:16px;height:16px}

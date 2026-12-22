@@ -6,9 +6,10 @@
   <meta name="theme-color" content="#060606">
   <title>Ñonidos — Filtros y sonidos de PoE2</title>
   <link rel="icon" type="image/svg+xml" href="assets/onda.svg">
-  <link rel="stylesheet" href="styles.css?v=0.11.0">
-  <link rel="stylesheet" href="simulator.css?v=0.11.0">
-<link rel="stylesheet" href="equipo.css?v=0.11.0"></head>
+  <link rel="stylesheet" href="styles.css?v=0.12.0">
+  <link rel="stylesheet" href="gear.css?v=0.12.0">
+  <link rel="stylesheet" href="simulator.css?v=0.12.0">
+<link rel="stylesheet" href="equipo.css?v=0.12.0"></head>
 <body hidden>
   <div class="app-shell">
     <aside class="sidebar">
@@ -36,13 +37,14 @@
         <button class="nav-item" data-page="studio"><svg class="nav-icon" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 10v4 M6 6v12 M10 3v18 M14 7v10 M18 5v14 M22 10v4"/></svg><span>Estudio de sonido</span><span class="nav-badge">NEW</span></button>
         <button class="nav-item" data-page="tiers"><svg class="nav-icon" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg><span>Tierlists</span><span class="nav-badge">VISUAL</span></button>
         <button class="nav-item" data-page="sim" aria-label="Simulador"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2 22 8 22 17 12 22 2 17 2 8Z M2 8 12 13 22 8 M12 13V22M7 5 17 10"/></svg><span>Simulador</span><span class="nav-count">0.9</span></button>
+        <button class="nav-item" data-page="gear" aria-label="Mi personaje"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2 3 6v6q1 6 9 10 8-4 9-10V6Z M12 6v11 M8 10h8"/></svg><span>Mi personaje</span><span class="nav-count">0.12</span></button>
         <button class="nav-item" data-page="restrictions"><svg class="nav-icon" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span>Restricciones</span><span class="nav-count" id="navHideCount">0</span></button>
         <button class="nav-item" data-page="history"><svg class="nav-icon" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2"/></svg><span>Historial</span><span class="nav-count" id="navHistoryCount">0</span></button>
       </nav>
 
       <div class="sidebar-bottom">
         <div class="sidebar-status"><span class="status-dot"></span><span>Guardado en este navegador</span></div>
-        <div class="sidebar-footer">ÑONIDOS <span>BUILD 0.11.0</span></div>
+        <div class="sidebar-footer">ÑONIDOS <span>BUILD 0.12.0</span></div>
       </div>
     </aside>
 
@@ -133,7 +135,7 @@
                   <option value="0">0 · Soft</option><option value="1">1 · Regular</option><option value="2">2 · Semi-Strict</option><option value="3">3 · Strict</option><option value="4">4 · Very Strict</option><option value="5">5 · Uber Strict</option><option value="6" selected>6 · Uber Plus Strict</option>
                 </select><span>⌄</span></div>
                 <div class="filter-buttons"><button class="button button-primary" id="loadGithubBtn">↻ Actualizar desde NeverSink</button><button class="button button-outline" id="uploadFilterBtn">Importar .filter</button><input id="filterFileInput" type="file" accept=".filter,text/plain" hidden></div>
-                <div class="microcopy" id="loadStatus" role="status" aria-live="polite">Iniciando Ñonidos 0.11.0… Si este mensaje permanece, descomprime el ZIP completo en una carpeta nueva.</div>
+                <div class="microcopy" id="loadStatus" role="status" aria-live="polite">Iniciando Ñonidos 0.12.0… Si este mensaje permanece, descomprime el ZIP completo en una carpeta nueva.</div>
               </div>
             </div>
 
@@ -168,6 +170,7 @@
               <button class="button button-outline button-full" data-goto="sounds">Abrir biblioteca de sonidos <span>→</span></button>
             </div>
           </div>
+          <label class="gsetting"><input type="checkbox" id="toggleGear"> Mostrar «Mi personaje» en este navegador</label>
         </section>
 
         <!-- SOUNDS -->
@@ -243,6 +246,7 @@
           </div>
         </section>
 
+        <section class="page" id="page-gear" aria-label="Mi personaje"></section>
         <section class="page" id="page-sim">
 <div class="intro"><div><div class="eyebrow">LA COCINA DE ÑONIDOS　 /　 04</div><h1>Simulador de botín</h1><p>Prueba tus alertas y compara el mismo botín con la base original.</p></div><div class="cook"><b>¡Que lluevan<br>los Divine!</b><img src="assets/karlos-chef.webp" alt="Arguiñano"></div></div>
 <div id="simEmpty" class="panel">Carga un filtro con objetos desde Resumen para empezar. <button data-goto="dashboard">Ir a Resumen</button></div>
@@ -355,7 +359,7 @@
           <div class="download-layout"><div class="panel download-main"><div class="download-art"><div class="download-file">.FILTER</div><div class="download-spark">✦</div></div><div class="panel-kicker">PAQUETE PERSONALIZADO</div><h2>Tu filtro está casi listo.</h2><p>El ZIP incluye tus sonidos. Puedes descargar el archivo base por separado, sin ninguna personalización.</p><div class="download-checks"><div><span class="check-icon">✓</span><span>Filtro base de NeverSink</span><b id="downloadBaseStatus">Pendiente</b></div><div><span class="check-icon">✓</span><span>Sonidos personalizados</span><b id="downloadSoundStatus">0 archivos</b></div><div><span class="check-icon">✓</span><span>Cambios de tier o visibilidad</span><b id="downloadHideStatus">0 ajustes</b></div></div><label class="field-label" for="downloadName">NOMBRE DEL FILTRO</label><input id="downloadName" class="text-input" value="Ñonidos - Grupo PoE2" maxlength="50"><button class="button button-primary button-full download-cta" id="generateZipBtn" disabled>↓ Generar ZIP del filtro</button><button class="button button-outline button-full" id="originalBtn" disabled>↓ Descargar .filter original sin cambios</button><div class="download-feedback" id="downloadFeedback">Carga un filtro real de NeverSink para activar la exportación.</div></div><div class="panel install-panel"><div class="panel-kicker">INSTALACIÓN EN WINDOWS</div><h3>¿Dónde va el ZIP?</h3><p>Extrae el contenido directamente en la carpeta de filtros de Path of Exile 2.</p><div class="path-box"><span>CARPETA DE DESTINO</span><code>%USERPROFILE%\Documents\My Games\Path of Exile 2</code><button id="copyPathBtn" title="Copiar ruta">▢</button></div><ol class="install-steps"><li><span>1</span><div><strong>Descarga y extrae</strong><p>Descomprime el ZIP en la carpeta indicada.</p></div></li><li><span>2</span><div><strong>Comprueba los archivos</strong><p>El .filter y la carpeta <code>sounds/</code> deben quedar juntos.</p></div></li><li><span>3</span><div><strong>Selecciona el filtro</strong><p>En PoE2: Opciones → Interfaz → Filtro de objetos.</p></div></li></ol><div class="install-note"><span>i</span> No sobrescribas el filtro original de NeverSink. Ñonidos generará un archivo independiente.</div></div></div>
         </section>
 
-        <footer class="app-footer"><span>ÑONIDOS <b>0.11.0</b></span><span>Hecho para vuestro grupo de PoE2</span><a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" target="_blank" rel="noreferrer">NeverSink en GitHub ↗</a></footer>
+        <footer class="app-footer"><span>ÑONIDOS <b>0.12.0</b></span><span>Hecho para vuestro grupo de PoE2</span><a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" target="_blank" rel="noreferrer">NeverSink en GitHub ↗</a></footer>
       </div>
     </main>
   </div>
@@ -388,15 +392,15 @@
     <a id="mail11" target="_blank" rel="noopener noreferrer" hidden>Abrir borrador en Gmail ↗</a>
     <details><summary id="history11">Tickets recientes</summary><div id="inbox11"></div></details>
   </dialog>
-  <script type="text/plain" src="controls.js?v=0.11.0"></script>
-  <script type="text/plain" src="equipo.js?v=0.11.0"></script>
-  <script type="text/plain" src="assets/icons.js?v=0.11.0"></script>
-  <script type="text/plain" src="filter-engine.js?v=0.11.0"></script>
-  <script type="text/plain" src="zip.js?v=0.11.0"></script>
-  <script type="text/plain" src="sound-studio.js?v=0.11.0"></script>
-  <script type="text/plain" src="market.js?v=0.11.0"></script>
-  <script type="text/plain" src="simulator.js?v=0.11.0"></script>
+  <script type="text/plain" src="controls.js?v=0.12.0"></script>
+  <script type="text/plain" src="equipo.js?v=0.12.0"></script>
+  <script type="text/plain" src="assets/icons.js?v=0.12.0"></script>
+  <script type="text/plain" src="filter-engine.js?v=0.12.0"></script>
+  <script type="text/plain" src="zip.js?v=0.12.0"></script>
+  <script type="text/plain" src="sound-studio.js?v=0.12.0"></script>
+  <script type="text/plain" src="market.js?v=0.12.0"></script>
+  <script type="text/plain" src="simulator.js?v=0.12.0"></script>
 
-  <script type="text/plain" src="app.js?v=0.11.0"></script>
+  <script type="text/plain" src="app.js?v=0.12.0"></script>
 </body>
 </html>

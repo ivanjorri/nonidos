@@ -295,15 +295,16 @@
 
   function navigate(page) {
     stopPreview();
-    const valid = ['dashboard', 'sounds', 'studio', 'tiers', 'sim', 'restrictions', 'history', 'download'];
+    const valid = ['dashboard', 'sounds', 'studio', 'tiers', 'sim', 'restrictions', 'history', 'gear', 'download'];
     if (!valid.includes(page)) return;
     $$('.page').forEach(element => element.classList.toggle('active', element.id === `page-${page}`));
     $$('.nav-item').forEach(element => element.classList.toggle('active', element.dataset.page === page));
-    const names = { dashboard: 'Resumen', sounds: 'Sonidos', studio: 'Estudio de sonido', tiers: 'Tierlists', sim:'Simulador', restrictions: 'Restricciones', history: 'Historial', download: 'Descargar' };
+    const names = { gear:'Mi personaje', dashboard: 'Resumen', sounds: 'Sonidos', studio: 'Estudio de sonido', tiers: 'Tierlists', sim:'Simulador', restrictions: 'Restricciones', history: 'Historial', download: 'Descargar' };
     $('#breadcrumbCurrent').textContent = names[page];
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (page === 'sounds') { renderGroupSounds(); renderSoundTable(); renderAudioLibrary(); }
     if (page === 'studio') window.NonidosStudio?.onOpen();
+    if (page === 'gear') import('./gear.js?v=0.12.0').then(m=>m.openGear()).catch(e=>showToast(e.message,true));
     window.NonidosMarket.close();
     if (page === 'sim') simulator.open();
     else simulator.close();
@@ -2804,7 +2805,7 @@
 
   function init() {
     const status = $('#loadStatus');
-    if (window.NonidosEngine?.build !== '0.11.0' || !$('#soundFamily') || !$('#tierVisibility')) {
+    if (window.NonidosEngine?.build !== '0.12.0' || !$('#soundFamily') || !$('#tierVisibility')) {
       status.textContent = 'Faltan archivos o hay versiones mezcladas. Recarga la página para obtener la última versión.';
       $('#loadGithubBtn').disabled = true;
       return;
@@ -2813,6 +2814,10 @@
     protectRules(true);
     refreshGroup=window.startGroup({state,pick,projectKeys,getAudio,storeAudio,switchProject,makeId,saveState,updateApp,ruleSummary});
     bindProjects();
+    const toggle=$("#toggleGear"), gearKey="gear-visible:"+document.body.dataset.account;
+    toggle.checked=localStorage.getItem(gearKey)!=="off";
+    toggle.onchange=()=>{localStorage.setItem(gearKey,toggle.checked?"on":"off");$(".nav-item[data-page=gear]").hidden=!toggle.checked;};
+    $(".nav-item[data-page=gear]").hidden=!toggle.checked;
     bindEvents();
     if (state.filterText && !state.filterVersion) state.filterVersion = (state.filterText.match(/^#\s*VERSION:\s*(.+)$/mi) || [])[1]?.trim() || '';
     updateApp();

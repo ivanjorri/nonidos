@@ -43,6 +43,7 @@ try {
  }
  window.NonidosPack=pack.manifest;
  window.cloud={
+   async gear(expected=null,items=null){return check(await db.rpc("n_gear_sync",{expected,items}))},
    async clip(id){
      if(!pack.clips[id]){
        const row=check(await db.from('n_audio').select('mp3').eq('id',id).single());
