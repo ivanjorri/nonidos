@@ -53,3 +53,14 @@
 .player-chip:has(.photo98) #playerAvatar{display:none}
 #room97 .row97:has(.photo98)>div{flex:1 1 180px}
 #room97 nav button[hidden]{display:none}
+
+.online11,#body97 .release11{padding:20px;border:1px solid #40563b;background:linear-gradient(115deg,#18241b,#101211 85%);border-radius:15px;margin-bottom:16px}
+.online11{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.online11 h2{margin:6px 0;font-size:21px}
+.online11 p{margin:0;color:#bdc6be;font-size:14px}
+#body97 .release11 h3{margin:8px 0;font-size:20px;overflow-wrap:anywhere}
+#body97 .release11 p,#body97 details{overflow-wrap:anywhere}
+#body97 .release11 a{color:#c1fa8c;text-underline-offset:3px}
+#body97 .release11 textarea{width:100%;height:130px;background:#0b0c0d;color:#dadfda;font:12px monospace;border-radius:8px;padding:10px}
+#body97 .release11 summary{cursor:pointer}
+#body97 .release11 button{max-width:100%;white-space:normal}

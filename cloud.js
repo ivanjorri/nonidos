@@ -73,6 +73,7 @@ try {
      return res.ok&&(await res.json()).sent===true;
    },
    async api(op,d={}){
+     if(op==="poe")return check(await db.rpc("n_poe",{op:d.action,payload:d.payload||{}}));
      if(op==='removeAccess')return check(await db.rpc('n_remove_access',{target_email:d.email}));
      if(op==='logout')return logout();
      if(op==='open'){

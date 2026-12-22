@@ -227,12 +227,136 @@ window.startGroup=({state,pick,projectKeys,getAudio,storeAudio,switchProject,mak
       pack.onchange=()=>run(async()=>{if(pack.files[0])await cloud.upload(pack.files[0]);});
     }
   }
+  const poe=(action,payload)=>api('poe',{action,payload});
+  function link(parent,title,path){
+    const a=node(parent,'a',title+' ↗');a.href='https://www.pathofexile.com/'+path;a.target='_blank';a.rel='noopener noreferrer';
+  }
+  async function packZip(){
+    const items=window.NonidosPack,entries=[],names=new Set();
+    if(items.length!==107)throw Error('El pack está incompleto. Recarga la página.');
+    for(let i=0;i<items.length;i+=5){
+      msg.textContent='Descargando audios · '+i+' / '+items.length;
+      await Promise.all(items.slice(i,i+5).map(async m=>{
+        const name=m.fileName;
+        if(!/^[^\\/:*?"<>|;\x00-\x1f]+\.mp3$/i.test(name)||names.has(name.toLowerCase()))throw Error('Nombre no válido o repetido en el pack.');
+        names.add(name.toLowerCase());
+        entries.push({name,data:(await getAudio(m.id)).blob});
+      }));
+    }
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(await NonidosZip.createZip(entries));a.download='Nonidos-107-originales.zip';
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);msg.textContent='107 MP3 preparados. Extrae los archivos directamente en Path of Exile 2.';
+  }
+  function flat(text,files=[]){
+    const byName=new Map(),aliases=new Map(),used=new Set(),extras=new Set();
+    for(const m of window.NonidosPack){
+      byName.set(m.fileName.toLowerCase(),m.fileName);
+      aliases.set(m.id+'.mp3',m.fileName);
+    }
+    for(const m of files){
+      const key='sounds/'+m.zipName;
+      if(aliases.has(key)&&aliases.get(key)!==m.fileName)throw Error('Conflicto de nombres en '+key);
+      aliases.set(key,m.fileName);
+    }
+    const body=text.replace(/^([ \t]*CustomAlertSound(?:Optional)?[ \t]+)(?:"([^"\r\n]*)"|([^\s#]+))/gmi,(match,p,q,b)=>{
+      const raw=q??b;
+      if(!raw||/^none$/i.test(raw))return match;
+      const names=raw.split(';').map(path=>{
+        const full=path.trim().replaceAll('\\','/'),base=full.split('/').pop();
+        const name=aliases.get(full)||aliases.get(base)||byName.get(base.toLowerCase())||base;
+        if(!/^[^\\/:*?"<>|;\x00-\x1f]+\.(mp3|wav|ogg)$/i.test(name))throw Error('Revisa el audio '+path);
+        if(!byName.has(name.toLowerCase()))extras.add(name);
+        used.add(name);return name;
+      });
+      return p+'"'+names.join(';')+'"';
+    });
+    return {body,used,extras};
+  }
+  async function prepare(v){
+    msg.textContent='Preparando la versión compartida…';
+    const {doc,clips}=await api('open',{id:v.id,rev:v.rev});
+    const e=NonidosEngine,changes=ruleSummary(doc).length;
+    const g=changes?e.buildCustomizedFilter(doc.filterText,doc.sounds,doc.groupOverrides||{},doc.itemOverrides||{},doc.tierOverrides||{},doc.customTiers||{},doc.tierSounds):
+      e.buildOriginalFilter(doc.filterText,doc.sounds,doc.tierSounds);
+    if(g.unsupported.length&&!changes)throw Error('Revisa las asignaciones de '+g.unsupported.join(', '));
+    const seen=new Map();
+    for(const m of g.audioFiles){
+      const name=m.fileName.toLowerCase(),orig=window.NonidosPack.find(a=>a.fileName.toLowerCase()===name);
+      if(!clips[m.id]||seen.has(name)&&seen.get(name)!==clips[m.id])throw Error('Falta el audio o hay dos distintos con el nombre '+m.fileName);
+      seen.set(name,clips[m.id]);
+      if(orig){
+        const bytes=Uint8Array.from(atob(clips[m.id]),c=>c.charCodeAt(0));
+        const ref=new Uint8Array(await (await getAudio(orig.id)).blob.arrayBuffer());
+        if(bytes.length!==ref.length||bytes.some((b,i)=>b!==ref[i]))throw Error('Hay un audio diferente con el mismo nombre que '+orig.fileName+'.');
+      }
+    }
+    return {...flat(e.applyAppearance(g.text,doc.appearances||{}),g.audioFiles),changes,unsupported:g.unsupported};
+  }
+  async function online(){
+    await refresh();
+    const {id,seq,history}=await poe('list'),admin=list.role==='admin',v=latest(id);
+    view='poe';render();msg.textContent='';room.scrollTop=0;
+    const hero=node(body,'div',null,'release11');
+    node(hero,'small','FILTRO OFICIAL · PUBLICACIÓN MANUAL');
+    node(hero,'h3',v?v.title+' · v'+v.rev:'Elige un filtro del grupo');
+    node(hero,'p',v?'Se usará la última versión compartida. Guarda antes los cambios locales en Filtros compartidos.':'Comparte un filtro desde Filtros compartidos y selecciónalo aquí.');
+    if(v&&admin)button(hero,'Preparar publicación',async()=>stage(v,await prepare(v)),'primary97');
+    const info=node(hero,'p');link(info,'Seguir NONIDOS','item-filter/ANegepIM');
+    if(admin){
+      const pick=node(hero,'details');pick.open=!v;
+      node(pick,'summary',v?'Cambiar filtro oficial':'Filtros disponibles');
+      for(const f of list.versions.filter(x=>latest(x.id)===x&&x.id!==id)){
+        button(row(pick,f.title,'v'+f.rev+' · '+f.actor),'Elegir',async()=>{
+          if(!confirm('¿Usar «'+f.title+'» como filtro oficial para todos? Esto no modifica PoE.'))return;
+          await poe('select',{id:f.id,rev:f.rev,seq});await online();
+        });
+      }
+    }
+    function stage(entry,result,restore=false){
+      msg.textContent='';hero.replaceChildren();room.scrollTop=0;
+      node(hero,'small',restore?'RESTAURAR PUBLICACIÓN':'PUBLICAR EN NONIDOS');
+      node(hero,'h3',entry.title+' · v'+entry.rev);
+      node(hero,'p',result.used.size+' audios · '+new Blob([result.body]).size.toLocaleString('es-ES')+' bytes'+(result.changes?' · '+result.changes+' ajustes de reglas incluidos':''));
+      if(result.extras.size)node(hero,'p','Fuera del pack. Instalad también estos archivos en los tres equipos antes de publicar: '+[...result.extras].join(', '),'pending97');
+      if(result.unsupported?.length)node(hero,'p','Sonidos sin aplicar: '+result.unsupported.join(', '),'pending97');
+      node(hero,'p','El filtro será público. Revisa el texto y sus comentarios antes de copiarlo.');
+      const details=node(hero,'details');node(details,'summary','Revisar texto y audios');
+      node(details,'p',[...result.used].join(' · '));
+      const area=node(details,'textarea');area.value=result.body;area.readOnly=true;area.setAttribute('aria-label','Contenido del filtro');
+      const copy=button(hero,'1 · Copiar filtro',async()=>{
+        try{await navigator.clipboard.writeText(result.body);msg.textContent='Copiado. Pégalo en NONIDOS y guarda en PoE.'}
+        catch{details.open=true;area.focus();area.select();msg.textContent='Copia manualmente el texto seleccionado.'}
+        done.disabled=false;
+      },'primary97');
+      const step=node(hero,'p');link(step,'2 · Abrir mis filtros de PoE','my-account/item-filters');
+      node(hero,'p','Con la cuenta propietaria, pulsa Edit en NONIDOS, sustituye el contenido completo y guarda. La sincronización puede tardar varios minutos.');
+      const tools=node(hero,'div',null,'tools97');
+      const done=button(tools,'3 · Ya lo guardé en PoE',async()=>{
+        if(!confirm('¿Registrar que has guardado esta versión en PoE? Ñonidos no puede comprobarlo automáticamente.'))return;
+        await poe(restore?'restore':'confirm',restore?{seq,source:entry.seq}:{seq,id:entry.id,rev:entry.rev,body:result.body});
+        await online();msg.textContent='Publicación registrada en el historial del grupo.';
+      });done.disabled=true;
+      button(tools,'Cancelar',online);
+    }
+    const pack=row(body,'Biblioteca original · 107 MP3','Extrae los MP3 sueltos en Documentos → My Games → Path of Exile 2. Solo una vez por equipo.');
+    button(pack,'Descargar MP3 (.zip)',packZip);
+    node(body,'h3','Historial de publicaciones');
+    node(body,'p',history.length?'Últimas 10 confirmaciones manuales. Restaurar recupera el texto para volver a publicarlo sin modificar el borrador ni el filtro elegido.':'Todavía no se ha confirmado ninguna publicación.');
+    for(const h of history){
+      const line=row(body,h.title+' · v'+h.rev+(h.restored?' · Restaurada':''),new Date(h.stamp).toLocaleString('es-ES')+' · '+h.actor);
+      if(admin)button(line,'Restaurar',async()=>{
+        const {body:text}=await poe('read',{source:h.seq});
+        stage(h,{...flat(text),body:text},true);
+      });
+    }
+  }
+  $('#publish11').onclick=()=>run(async()=>{room.showModal();await online()});
   function render(){
     body.replaceChildren();
     for(const b of room.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
-    if(view==='filters')filters();else admins();
+    if(view==='filters')filters();else if(view==='admins')admins();
   }
-  for(const b of room.querySelectorAll('nav button'))b.onclick=()=>run(async()=>{view=b.dataset.view;await refresh();render();});
+  for(const b of room.querySelectorAll('nav button'))b.onclick=()=>run(async()=>{if(b.dataset.view==='poe')return online();view=b.dataset.view;await refresh();render();});
   group.onclick=()=>run(async()=>{
     room.showModal();await refresh();view='filters';render();
   });
