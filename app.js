@@ -304,7 +304,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (page === 'sounds') { renderGroupSounds(); renderSoundTable(); renderAudioLibrary(); }
     if (page === 'studio') window.NonidosStudio?.onOpen();
-    if (page === 'gear') import('./gear.js?v=0.12.0').then(m=>m.openGear()).catch(e=>showToast(e.message,true));
+    if (page === 'gear') import('./gear.js?v=0.12.1').then(m=>m.openGear()).catch(e=>showToast(e.message,true));
     window.NonidosMarket.close();
     if (page === 'sim') simulator.open();
     else simulator.close();
@@ -2805,7 +2805,7 @@
 
   function init() {
     const status = $('#loadStatus');
-    if (window.NonidosEngine?.build !== '0.12.0' || !$('#soundFamily') || !$('#tierVisibility')) {
+    if (window.NonidosEngine?.build !== '0.12.1' || !$('#soundFamily') || !$('#tierVisibility')) {
       status.textContent = 'Faltan archivos o hay versiones mezcladas. Recarga la página para obtener la última versión.';
       $('#loadGithubBtn').disabled = true;
       return;

@@ -4,6 +4,9 @@
 (function (global) {
   'use strict';
 
+  // Match FilterBlade's 300 for assignments, leaving imported rules untouched.
+  const customAlert = meta => `\tCustomAlertSound "sounds/${meta.zipName}" 300`;
+
   function parseQuotedValues(line) {
     const values = [];
     for (const match of String(line).matchAll(/"((?:\\.|[^"\\])*)"/g)) {
@@ -459,7 +462,7 @@
     const lines = [`${action} # ÑONIDOS - ${comment}`, ...selectors.filter(Boolean)];
     if (action === 'Show') lines.push(...ensureShowStyle(style));
     if (soundMeta && action === 'Show') {
-      lines.push(`\tCustomAlertSound "sounds/${soundMeta.zipName}"`, '\tDisableDropSound');
+      lines.push(customAlert(soundMeta), '\tDisableDropSound');
     }
     return lines.join('\n');
   }
@@ -535,7 +538,7 @@
       }
     }
     if (!foundBaseType && itemName !== null) return null;
-    const soundLines = [`\tCustomAlertSound "sounds/${soundMeta.zipName}"`, '\tDisableDropSound'];
+    const soundLines = [customAlert(soundMeta), '\tDisableDropSound'];
     const continueIndex = output.findIndex(line => /^\s*Continue\b/i.test(line));
     if (continueIndex >= 0) output.splice(continueIndex, 0, ...soundLines);
     else output.push(...soundLines);
@@ -561,7 +564,7 @@
     const action = targetRule.action;
     let style = action.toLowerCase() === 'show' ? styleLinesFromRule(targetRule, !!soundMeta) : [];
     if (soundMeta && action.toLowerCase() === 'show') {
-      style.push(`\tCustomAlertSound "sounds/${soundMeta.zipName}"`, '\tDisableDropSound');
+      style.push(customAlert(soundMeta), '\tDisableDropSound');
     }
     const header = `${action} # ÑONIDOS - TIER ${targetRule.tier || 'CUSTOM'} · ${categoryLabel} · ${itemName}`;
     return [header, ...conditions, ...style].join('\n');
@@ -572,7 +575,7 @@
     if (!conditions.length) return null;
     const action = targetRule.action;
     const style = action.toLowerCase() === 'show' ? ensureShowStyle(styleLinesFromRule(targetRule, !!soundMeta)) : [];
-    if (soundMeta && action.toLowerCase() === 'show') style.push(`\tCustomAlertSound "sounds/${soundMeta.zipName}"`, '\tDisableDropSound');
+    if (soundMeta && action.toLowerCase() === 'show') style.push(customAlert(soundMeta), '\tDisableDropSound');
     const header = `${action} # ÑONIDOS - TIER ${targetRule.tier || 'CUSTOM'} · ${categoryLabel} · ${selectorLabel}`;
     return [header, ...conditions, ...style].join('\n');
   }
@@ -924,7 +927,7 @@
             throw new Error('El nombre del archivo de audio no es válido o está duplicado.');
           files.set(audio.zipName, audio);
           const index = block.findIndex(line => /^\s*Continue\b/i.test(line));
-          block.splice(index < 0 ? block.length : index, 0, `\tCustomAlertSound "sounds/${audio.zipName}"`, '\tDisableDropSound');
+          block.splice(index < 0 ? block.length : index, 0, customAlert(audio), '\tDisableDropSound');
         }
         out.push(...block);
       };
@@ -1014,7 +1017,7 @@
   global.NonidosEngine = {
     appearanceKey, applyAppearance,
     buildOriginalFilter, verifyOriginalRules,
-    build: '0.12.0',
+    build: '0.12.1',
     soundPlan,
     visibilityIndex,
     parseFilterModel,
