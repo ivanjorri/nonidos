@@ -1014,10 +1014,65 @@
   }
 
 
+  // Apply volume after rule generation. Partition exact BaseTypes so changing one
+  // item's volume cannot double-trigger a Continue or affect its neighbours.
+  function applyVolumes(text,doc){
+    const mix=doc.mix||{};
+    const valid=v=>Number.isInteger(v)&&v>=0&&v<=300;
+    if(!valid(mix.master)&&!Object.keys(mix.items||{}).length&&!Object.keys(mix.tiers||{}).length)return text;
+    const model=parseFilterModel(text),lines=text.replace(/^\uFEFF/,'').split(/\r?\n/);
+    const alert=/^([ \t]*(?:CustomAlertSound(?:Optional)?|PlayAlertSound(?:Positional)?)[ \t]+)("[^"\r\n]+"|[^\s#]+)(?:[ \t]+\d+)?([ \t]*(?:#.*)?)$/i;
+    const fallback=new Map(), byFile=new Map();
+    if(Object.keys(mix.tiers||{}).length){
+      const plan=soundPlan(parseFilterModel(doc.filterText||text),doc);
+      for(const [key,g] of plan.groups){
+        if(g.audio?.zipName)byFile.set('sounds/'+g.audio.zipName,key);
+        for(const m of g.members){
+          const name=m.key||m.name;
+          if(!fallback.has(name))fallback.set(name,key);
+          else if(fallback.get(name)!==key)fallback.set(name,null);
+        }
+      }
+    }
+    const out=[];let cursor=0;
+    for(const rule of model.rules){
+      if(rule.action.toLowerCase()!=='show'||!rule.ruleLines.some(l=>alert.test(l)))continue;
+      const groups=new Map();
+      for(const name of rule.baseTypes.length?rule.baseTypes:['@rule:'+rule.index]){
+        const keys=rule.typeTags.map(t=>t.toLowerCase()+':'+(rule.tier||'untiered'));
+        const path=rule.ruleLines.map(l=>l.match(alert)?.[2]?.replace(/^"|"$/g,'')).find(p=>byFile.has(p));
+        const key=byFile.get(path)||keys.find(k=>valid(mix.tiers?.[k]))||keys[0]||fallback.get(name);
+        const value=[mix.items?.[name],mix.tiers?.[key],mix.master].find(valid);
+        if(!groups.has(value))groups.set(value,[]);
+        groups.get(value).push(name);
+      }
+      if(groups.size===1&&groups.has(undefined))continue;
+      if(groups.size>1&&(rule.baseTypeSelectorLines.length!==1||!plainBase.test(rule.baseTypeSelectorLines[0])))
+        throw Error('No se puede separar el volumen en la línea '+(rule.start+1)+' sin cambiar condiciones.');
+      out.push(...lines.slice(cursor,rule.start));
+      for(const [value,names] of groups){
+        for(const line of rule.ruleLines){
+          if(groups.size>1&&exactBase.test(line)){
+            out.push(line.match(/^\s*/)[0]+'BaseType == '+names.map(n=>JSON.stringify(n)).join(' '));
+          }else out.push(value===undefined?line:line.replace(alert,(all,command,clip,comment)=>
+            /^"?none"?$/i.test(clip)?all:command+clip+' '+value+comment));
+        }
+      }
+      out.push(...lines.slice(rule.start+1,rule.end).filter(l=>/^\s*(?:#|$)/.test(l)));
+      cursor=rule.end;
+    }
+    if(!cursor)return text;
+    const result=(text.startsWith('\uFEFF')?'\uFEFF':'')+out.concat(lines.slice(cursor)).join(text.includes('\r\n')?'\r\n':'\n');
+    verifyOriginalRules(text,result);
+    return result;
+  }
+
+
   global.NonidosEngine = {
+    applyVolumes,
     appearanceKey, applyAppearance,
     buildOriginalFilter, verifyOriginalRules,
-    build: '0.12.1',
+    build: '0.13.0',
     soundPlan,
     visibilityIndex,
     parseFilterModel,

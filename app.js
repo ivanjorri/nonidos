@@ -123,7 +123,7 @@
   // documents in IndexedDB before replacing it. Audio blobs already have unique IDs.
   const ruleKeys = ['tierOverrides','itemOverrides','groupOverrides','hidden','hideTierFrom'];
   const projectKeys = ['shared','projectId','projectName','filterText','filterFileName','filterVersion','filterSource',
-    'strictness','appearances','sounds','tierSounds','customTiers','activities','pausedRules','resumeRules',...ruleKeys];
+    'strictness','mix','appearances','sounds','tierSounds','customTiers','activities','pausedRules','resumeRules',...ruleKeys];
   const pick = (obj,keys) => Object.fromEntries(keys.map(key => [key,obj[key]]));
   let projectRows = [], projectBusy = false, listRevision = 0;
   function describeProject(doc) {
@@ -304,7 +304,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (page === 'sounds') { renderGroupSounds(); renderSoundTable(); renderAudioLibrary(); }
     if (page === 'studio') window.NonidosStudio?.onOpen();
-    if (page === 'gear') import('./gear.js?v=0.12.1').then(m=>m.openGear()).catch(e=>showToast(e.message,true));
+    if (page === 'gear') import('./gear.js?v=0.13.0').then(m=>m.openGear()).catch(e=>showToast(e.message,true));
     window.NonidosMarket.close();
     if (page === 'sim') simulator.open();
     else simulator.close();
@@ -525,7 +525,7 @@
 
   function buildCustomizedFilter() {
     const result=buildBeforeAppearance();
-    result.text=window.NonidosEngine.applyAppearance(result.text,state.appearances);
+    result.text=window.NonidosEngine.applyVolumes(window.NonidosEngine.applyAppearance(result.text,state.appearances),state);
     return result;
   }
 
@@ -630,7 +630,16 @@
     return plan.byItem.get(name)?.map(groupTitle).join(' / ') || '';
   }
 
+  function mixMeta(id){
+    return [...audioLibrary(),...Object.values(state.sounds),...Object.values(state.tierSounds)].find(m=>m.id===id);
+  }
+  function boostButton(m){
+    if(!m?.fileName||!Mix13.supports(m.fileName))return '';
+    const on=Mix13.enabled(state.mix,m.fileName);
+    return `<button type="button" class="assign-button" data-boost13="${esc(m.id)}" aria-pressed="${on}" title="${esc(m.fileName)}">${on?'Restaurar':'Normalizar'}</button>`;
+  }
   function renderGroupSounds() {
+    $('#mixMaster13').innerHTML=Mix13.slider('master','master','General',state.mix||{});
     const panel = $('#groupStudio');
     const groups = [...plan.groups.values()].filter(g => g.members.length || g.audio || g.tier.custom);
     const lists = [...new Set(groups.map(g => g.list))].sort((a,b) => a.label.localeCompare(b.label,'es'));
@@ -676,7 +685,7 @@
         <div class="target-name">${solo ? itemArt(solo) : `<strong class="audio-badge" style="--accent:${tierColor(selected.tier)}">${esc(tierBadgeText(selected.tier))}</strong>`}
           <div><small>${scope}</small><h4>${esc(target)}</h4><span>${status}${solo && !own && audio ? ' · heredado del tier' : ''}</span></div></div>
         <div class="target-actions">
-          ${active ? `<button class="icon-button" data-clip="play" data-id="${esc(active.id)}" aria-label="Escuchar audio">▶︎</button>` : ''}
+          ${boostButton(active)}${active ? `<button class="icon-button" data-clip="play" data-id="${esc(active.id)}" aria-label="Escuchar audio">▶︎</button>` : ''}
           <button class="button button-primary" data-clip="upload">${solo?'Subir para este objeto':'Subir para el grupo'}</button>
           ${library.length ? `<select id="groupLibrary" class="compact-select" aria-label="Elegir audio de la biblioteca"><option value="">Usar biblioteca…</option>${library.map(m=>`<option value="${esc(m.id)}">${esc(m.fileName)}</option>`).join('')}</select>` : ''}
           ${own ? `<button class="assign-button" data-clip="remove">${solo ? 'Volver al grupo' : 'Quitar del grupo'}</button>` : ''}
@@ -684,6 +693,7 @@
           ${solo ? '<button class="assign-button" data-clip="back">← Editar grupo</button>' : ''}
         </div>
       </div>
+      ${Mix13.slider(solo?'items':'tiers',esc(solo||selected.key),solo?'Volumen del objeto':'Volumen del tier',state.mix||{},esc(selected.key))}
       <div class="member-heading"><strong>${members.length} ${members.length === 1 ? 'entrada' : 'entradas'} · ${excluded} ${excluded === 1 ? 'excepción' : 'excepciones'} · ${hidden} ${hidden === 1 ? 'oculta' : 'ocultas'}</strong>
       <span>${solo ? 'La excepción se aplica a este objeto en todas las categorías.' : 'Elige un objeto para personalizarlo. Los ocultos no sonarán.'}</span></div>
       <div class="members">${membersHtml || '<span>El sonido se aplicará cuando el tier tenga objetos.</span>'}</div>
@@ -748,6 +758,7 @@
     panel.addEventListener('click', event => {
       const button = event.target.closest('button');
       if (!button || button.disabled) return;
+      if(button.closest(".mix13")||button.dataset.boost13)return;
       const {member,soundTier:tier,clip,openGroup,dropGroup} = button.dataset;
       const group = soundGroup(), name = solo;
       if (tier) { soundTier = tier; solo = ''; }
@@ -790,6 +801,8 @@
     const visible = list.slice(0, soundDisplayLimit);
     $('#currencySourceLabel').textContent = state.filterText ? `${list.length} resultados` : 'Carga un filtro';
     let lastGroup = '';
+    const tierKeys=new Map();
+    for(const g of plan.groups.values())for(const m of g.members)if(!tierKeys.has(m.name))tierKeys.set(m.name,g.key);
     $('#currencyTableBody').innerHTML = visible.map(item => {
       const group = [item.family, item.subfamily].filter(Boolean).join('  /  ');
       const groupKey = item.status + group;
@@ -806,7 +819,7 @@
       const meta = [...(item.rarities || []), ...(item.classes || [])].slice(0, 3).join(' · ') || (item.tiers?.length ? `TIER ${item.tiers.join('/')}` : 'BASE DE OBJETO');
       return `${heading}<tr data-visibility="${item.status}">
         <td><div class="currency-name">${itemArt(item.name,item.classes?.[0])}<div><strong>${esc(item.name)}</strong><small><b class="vis-${item.status}">${statusLabels[item.status]}</b> · ${esc(meta)}</small>${restore}</div></div></td>
-        <td>${origin ? `<small class="sound-origin">${esc(origin)}</small>` : ''}${sound ? `<div class="sound-assigned"><span class="sound-file-icon">♫</span><span class="sound-file-name" title="${esc(sound.fileName)}">${esc(sound.fileName)}</span></div>` : '<span class="no-sound">Sin sonido asignado</span>'}</td>
+        <td>${origin ? `<small class="sound-origin">${esc(origin)}</small>` : ''}${sound ? `<div class="sound-assigned"><span class="sound-file-icon">♫</span><span class="sound-file-name" title="${esc(sound.fileName)}">${esc(sound.fileName)}</span></div>` : '<span class="no-sound">Sin sonido asignado</span>'}${Mix13.slider('items',esc(item.name),'Volumen',state.mix||{},esc(inherited?.[0]?.key||tierKeys.get(item.name)||''))}${boostButton(sound)}</td>
         <td><span class="table-last-change">${activity ? `${esc(activity.actor)} · ${esc(friendlyTime(activity.timestamp))}` : '—'}</span></td>
         <td><div class="table-actions">${sound ? `<button class="icon-button" data-action="play" data-item="${esc(item.name)}" title="Previsualizar">▶</button>` : ''}${own ? `<button class="assign-button" data-action="remove-sound" data-item="${esc(item.name)}">${inherited ? 'Volver al grupo' : own.excluded ? 'Heredar' : 'Quitar'}</button>` : inherited ? `<button class="assign-button" data-action="exclude-sound" data-item="${esc(item.name)}">Usar original</button>` : ''}<button class="assign-button" data-action="assign-sound" data-item="${esc(item.name)}">${sound ? own ? 'Cambiar' : 'Personalizar' : '+ Asignar audio'}</button></div></td>
       </tr>`;
@@ -866,7 +879,7 @@
     container.innerHTML = library.map(item => {
       const duration = Number.isFinite(item.duration) ? `${item.duration.toFixed(1)} s` : 'Duración no detectada';
       const size = `${(item.size / (1024 * 1024)).toFixed(2)} MB`;
-      return `<article class="library-audio-card"><div class="library-audio-icon">♫</div><div class="library-audio-meta"><strong title="${esc(item.fileName)}">${esc(item.fileName)}</strong><small>${esc(duration)} · ${esc(size)}</small><small class="library-source">${esc(item.source || 'Biblioteca local')}</small></div><div class="library-audio-actions"><button class="icon-button" data-action="library-play" data-id="${esc(item.id)}" title="Escuchar">▶</button><button class="assign-button" data-action="library-assign" data-id="${esc(item.id)}">Asignar</button>${pack.has(item.id) ? '' : `<button class="icon-button danger" data-action="library-delete" data-id="${esc(item.id)}" title="Eliminar de la biblioteca">×</button>`}</div></article>`;
+      return `<article class="library-audio-card"><div class="library-audio-icon">♫</div><div class="library-audio-meta"><strong title="${esc(item.fileName)}">${esc(item.fileName)}</strong><small>${esc(duration)} · ${esc(size)}</small><small class="library-source">${esc(item.source || 'Biblioteca local')}</small></div><div class="library-audio-actions">${boostButton(item)}<button class="icon-button" data-action="library-play" data-id="${esc(item.id)}" title="Escuchar">▶</button><button class="assign-button" data-action="library-assign" data-id="${esc(item.id)}">Asignar</button>${pack.has(item.id) ? '' : `<button class="icon-button danger" data-action="library-delete" data-id="${esc(item.id)}" title="Eliminar de la biblioteca">×</button>`}</div></article>`;
     }).join('');
     updatePreviewButtons();
   }
@@ -898,7 +911,10 @@
       const record = await getAudio(id);
       if (preview !== current) return;
       if (!record?.blob) throw new Error('El archivo no está disponible en el almacenamiento local.');
-      current.url = URL.createObjectURL(record.blob);
+      const meta=mixMeta(id);
+      const played=meta?await Mix13.output(record.blob,meta.fileName,state.mix):record.blob;
+      if(preview!==current)return;
+      current.url = URL.createObjectURL(played);
       current.audio = webSound.audio(current.url);
       current.audio.onended = () => { if (preview === current) stopPreview(); };
       current.audio.onerror = () => {
@@ -2204,7 +2220,7 @@
       for (const [path,meta] of paths) {
         const stored = await getAudio(meta.id);
         if (!stored?.blob) { missingSounds.push(meta.fileName); continue; }
-        entries.push({ name: path, data: stored.blob });
+        entries.push({ name: path, data: await Mix13.output(stored.blob,meta.fileName,state.mix) });
       }
       if (missingSounds.length) throw new Error(`Faltan archivos de audio guardados: ${missingSounds.join(', ')}. Vuelve a asignarlos antes de exportar.`);
       if (generated.unsupported.length) showToast(`Aviso: ${generated.unsupported.length} sonidos no coinciden con reglas visibles del filtro y no se aplicarán.`, true);
@@ -2508,7 +2524,7 @@
     try {
       const record = await getAudio(meta.id);
       if (!record?.blob) throw new Error('El archivo no está disponible en el almacenamiento local.');
-      const url = URL.createObjectURL(record.blob);
+      const url = URL.createObjectURL(await Mix13.output(record.blob,meta.fileName,state.mix));
       const audio = webSound.audio(url);
       audio.onended = () => URL.revokeObjectURL(url);
       audio.onerror = () => { URL.revokeObjectURL(url); showToast('El navegador no pudo reproducir este archivo.', true); };
@@ -2805,7 +2821,7 @@
 
   function init() {
     const status = $('#loadStatus');
-    if (window.NonidosEngine?.build !== '0.12.1' || !$('#soundFamily') || !$('#tierVisibility')) {
+    if (window.NonidosEngine?.build !== '0.13.0' || !$('#soundFamily') || !$('#tierVisibility')) {
       status.textContent = 'Faltan archivos o hay versiones mezcladas. Recarga la página para obtener la última versión.';
       $('#loadGithubBtn').disabled = true;
       return;
@@ -2813,6 +2829,7 @@
     status.textContent = 'Cada pulsación consulta el filtro de NeverSink en GitHub.';
     protectRules(true);
     refreshGroup=window.startGroup({state,pick,projectKeys,getAudio,storeAudio,switchProject,makeId,saveState,updateApp,ruleSummary});
+    Mix13.bind({state,refresh:updateApp,save:saveState,getAudio,meta:mixMeta,toast:showToast,stop:stopPreview});
     bindProjects();
     const toggle=$("#toggleGear"), gearKey="gear-visible:"+document.body.dataset.account;
     toggle.checked=localStorage.getItem(gearKey)!=="off";

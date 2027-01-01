@@ -612,5 +612,5 @@
 
   bind();
   setEditorEnabled(false);
-  window.NonidosStudio = { onOpen, loadFile, clearFile };
+  window.NonidosStudio = { onOpen, loadFile, clearFile, encodeWav, encodeMp3 };
 })();

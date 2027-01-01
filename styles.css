@@ -893,3 +893,20 @@ dialog.zip-drop::backdrop{background:rgba(3,4,5,.72);backdrop-filter:blur(4px)}
 #feedback11,#tickets11 a{color:#b3fa76}
 @media(max-width:1050px){.topbar>.breadcrumbs{display:none}.topbar-actions{margin-left:auto;flex-wrap:wrap}.topbar{height:auto;min-height:56px}}
 @media(max-width:550px){#volume11{gap:3px;padding-right:5px}#volume11 input[type=range]{width:60px}.topbar-actions{justify-content:flex-end}.topbar{padding-block:5px}}
+
+/* Volumen de alertas en el juego */
+.mixPanel13{padding:18px;margin:12px 0;background:linear-gradient(112deg,#19241b,#101111);border:1px solid #354536}
+.mixPanel13 p{color:#b4b8b5;line-height:1.55;font-size:13px;margin:8px 0 12px}
+.mix13,.mix13 label{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
+.mix13{margin:12px 0;font-size:14px;color:#ebeee9;max-width:680px}
+.mix13 label{flex:1 1 155px;font-weight:600}
+.mix13 input[type=range]{accent-color:#b3fa76;min-width:70px;width:100px;flex:1;height:26px;cursor:pointer;margin:0}
+.mix13 output{font:13px monospace;min-width:4ch;color:#b3fa76;text-align:right}
+.mix13 button:disabled{opacity:.52;cursor:default}
+#currencyTableBody .mix13{margin:5px 0;gap:6px;max-width:315px;font-size:11px}
+#currencyTableBody .mix13 label{gap:4px;flex-basis:100px}
+#currencyTableBody .mix13 input{width:75px}
+#page-sounds [data-boost13][aria-pressed=true]{color:#b3fa76;border-color:#58754a;background:#1f3225}
+#page-sounds .library-audio-actions{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:1250px){#page-sounds .library-audio-card{flex-wrap:wrap}#page-sounds .library-audio-meta{flex-basis:120px}#page-sounds .library-audio-actions{margin-left:auto}}
+@media(max-width:650px){.mix13 label{flex-basis:100%}.mix13{gap:6px}.mix13 output{margin-right:auto}.mix13 button{min-height:34px}}

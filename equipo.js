@@ -290,7 +290,21 @@ window.startGroup=({state,pick,projectKeys,getAudio,storeAudio,switchProject,mak
         if(bytes.length!==ref.length||bytes.some((b,i)=>b!==ref[i]))throw Error('Hay un audio diferente con el mismo nombre que '+orig.fileName+'.');
       }
     }
-    return {...flat(e.applyAppearance(g.text,doc.appearances||{}),g.audioFiles),changes,unsupported:g.unsupported};
+    const result=flat(e.applyVolumes(e.applyAppearance(g.text,doc.appearances||{}),doc),g.audioFiles);
+    const boosted=[...result.used].filter(name=>Mix13.enabled(doc.mix,name));
+    async function getCopies(original){
+      const entries=[];
+      for(const name of boosted){
+        msg.textContent='Preparando '+name;
+        const data=seen.get(name.toLowerCase()),ref=window.NonidosPack.find(a=>a.fileName===name);
+        const blob=data?new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))]):ref?(await getAudio(ref.id)).blob:null;
+        if(!blob)throw Error('Falta el archivo '+name+' en el grupo.');
+        entries.push({name,data:original?blob:await Mix13.output(blob,name,doc.mix)});
+      }
+      Mix13.download(await NonidosZip.createZip(entries),original?'Originales.zip':'Normalizados.zip');
+      msg.textContent='Extrae los archivos en la carpeta de filtros de PoE 2.';
+    }
+    return {...result,changes,unsupported:g.unsupported,boosted,getCopies};
   }
   async function online(){
     await refresh();
@@ -317,6 +331,11 @@ window.startGroup=({state,pick,projectKeys,getAudio,storeAudio,switchProject,mak
       node(hero,'small',restore?'RESTAURAR PUBLICACIÓN':'PUBLICAR EN NONIDOS');
       node(hero,'h3',entry.title+' · v'+entry.rev);
       node(hero,'p',result.used.size+' audios · '+new Blob([result.body]).size.toLocaleString('es-ES')+' bytes'+(result.changes?' · '+result.changes+' ajustes de reglas incluidos':''));
+      if(result.boosted?.length){
+        node(hero,'p','Cada jugador debe instalar estas copias en la carpeta del juego. PoE solo sincroniza el texto. Archivos: '+result.boosted.join(', '));
+        button(hero,'Descargar normalizados',()=>result.getCopies(false));
+        button(hero,'Descargar originales',()=>result.getCopies(true));
+      }
       if(result.extras.size)node(hero,'p','Fuera del pack. Instalad también estos archivos en los tres equipos antes de publicar: '+[...result.extras].join(', '),'pending97');
       if(result.unsupported?.length)node(hero,'p','Sonidos sin aplicar: '+result.unsupported.join(', '),'pending97');
       node(hero,'p','El filtro será público. Revisa el texto y sus comentarios antes de copiarlo.');
