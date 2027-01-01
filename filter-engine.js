@@ -1016,6 +1016,14 @@
 
   // Apply volume after rule generation. Partition exact BaseTypes so changing one
   // item's volume cannot double-trigger a Continue or affect its neighbours.
+  function alertVolume(mix,name,key,base){
+    return [mix?.items?.[name],mix?.tiers?.[key],mix?.master,base].find(v=>Number.isInteger(v)&&v>=0&&v<=300);
+  }
+  function sourceVolume(visual){
+    const value=visual?.customAlertSound||visual?.alertSound||'';
+    const match=value.trim().match(/^(?:"[^"]+"|\S+)\s+(\d+)/);
+    return match?Math.min(300,+match[1]):100;
+  }
   function applyVolumes(text,doc){
     const mix=doc.mix||{};
     const valid=v=>Number.isInteger(v)&&v>=0&&v<=300;
@@ -1026,7 +1034,7 @@
     if(Object.keys(mix.tiers||{}).length){
       const plan=soundPlan(parseFilterModel(doc.filterText||text),doc);
       for(const [key,g] of plan.groups){
-        if(g.audio?.zipName)byFile.set('sounds/'+g.audio.zipName,key);
+        if(g.audio?.zipName){const path='sounds/'+g.audio.zipName;byFile.set(path,byFile.has(path)?null:key)}
         for(const m of g.members){
           const name=m.key||m.name;
           if(!fallback.has(name))fallback.set(name,key);
@@ -1042,7 +1050,7 @@
         const keys=rule.typeTags.map(t=>t.toLowerCase()+':'+(rule.tier||'untiered'));
         const path=rule.ruleLines.map(l=>l.match(alert)?.[2]?.replace(/^"|"$/g,'')).find(p=>byFile.has(p));
         const key=byFile.get(path)||keys.find(k=>valid(mix.tiers?.[k]))||keys[0]||fallback.get(name);
-        const value=[mix.items?.[name],mix.tiers?.[key],mix.master].find(valid);
+        const value=alertVolume(mix,name,key);
         if(!groups.has(value))groups.set(value,[]);
         groups.get(value).push(name);
       }
@@ -1069,10 +1077,10 @@
 
 
   global.NonidosEngine = {
-    applyVolumes,
+    applyVolumes, alertVolume, sourceVolume,
     appearanceKey, applyAppearance,
     buildOriginalFilter, verifyOriginalRules,
-    build: '0.13.0',
+    build: '0.13.1',
     soundPlan,
     visibilityIndex,
     parseFilterModel,

@@ -304,7 +304,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (page === 'sounds') { renderGroupSounds(); renderSoundTable(); renderAudioLibrary(); }
     if (page === 'studio') window.NonidosStudio?.onOpen();
-    if (page === 'gear') import('./gear.js?v=0.13.0').then(m=>m.openGear()).catch(e=>showToast(e.message,true));
+    if (page === 'gear') import('./gear.js?v=0.13.1').then(m=>m.openGear()).catch(e=>showToast(e.message,true));
     window.NonidosMarket.close();
     if (page === 'sim') simulator.open();
     else simulator.close();
@@ -768,7 +768,10 @@
       else if (clip === 'back') solo = '';
       else if (clip === 'remove') return name ? removeSound(name) : changeGroup(group.key,null);
       else if (clip === 'exclude') return excludeFromSounds(name);
-      else if (clip === 'play') return playLibraryAudio(button.dataset.id);
+      else if (clip === 'play') {
+        const meta=name?plan.forRule(name,group.members.find(m=>m.name===name)?.ruleIndices[0]):group.audio||group.sourceAudio;
+        return playLibraryAudio(button.dataset.id,name||null,group.key,meta);
+      }
       else if (clip === 'upload') {
         const input = document.createElement('input');
         input.type='file'; input.accept='audio/*,.wav,.ogg,.mp3,.m4a';
@@ -887,7 +890,7 @@
   let preview = null;
   function updatePreviewButtons() {
     for (const button of $$('[data-action="library-play"]')) {
-      const active = preview?.id === button.dataset.id;
+      const active = preview?.id === button.dataset.id&&!preview.name&&!preview.tier;
       button.textContent = active ? '■' : '▶';
       button.title = active ? 'Detener' : 'Escuchar';
     }
@@ -901,21 +904,30 @@
     updatePreviewButtons();
   }
 
-  async function playLibraryAudio(id) {
-    const same = preview?.id === id;
+  function previewTier(name,meta){
+    const fromGroup=plan.byItem.get(name)?.find(g=>g.audio?.id===meta?.id);
+    if(fromGroup)return fromGroup.key;
+    const groups=[...plan.groups.values()].filter(g=>g.members.some(m=>m.name===name));
+    return groups.find(g=>meta?.imported&&g.tier.ruleIndices?.some(i=>plan.imported?.byIndex.get(i)?.id===meta.id))?.key||groups[0]?.key;
+  }
+  async function playLibraryAudio(id,name=null,tier=null,assigned=null,original=false) {
+    const target=JSON.stringify([id,name,tier,original]);
+    const same = preview?.target === target;
     stopPreview();
     if (same) return;
-    const current = preview = { id };
+    const current = preview = { id,target,name,tier };
+    const level=()=>NonidosEngine.alertVolume(original?null:state.mix,name,tier,assigned?.sourceLevel??300);
+    if(!level())showToast('Volumen del filtro a 0 · alerta silenciada.');
     updatePreviewButtons();
     try {
       const record = await getAudio(id);
       if (preview !== current) return;
       if (!record?.blob) throw new Error('El archivo no está disponible en el almacenamiento local.');
-      const meta=mixMeta(id);
-      const played=meta?await Mix13.output(record.blob,meta.fileName,state.mix):record.blob;
+      const meta=assigned||mixMeta(id);
+      const played=meta&&!original?await Mix13.output(record.blob,meta.fileName,state.mix):record.blob;
       if(preview!==current)return;
       current.url = URL.createObjectURL(played);
-      current.audio = webSound.audio(current.url);
+      current.audio = webSound.audio(current.url,level);
       current.audio.onended = () => { if (preview === current) stopPreview(); };
       current.audio.onerror = () => {
         if (preview === current) { stopPreview(); showToast('No se pudo reproducir este archivo.', true); }
@@ -2028,7 +2040,7 @@
         if(!refs.has(path))refs.set(path,lookupAudio(path));
         const meta=refs.get(path);
         rows.push({rule,path,meta});
-        if(meta&&!byIndex.has(rule.index))byIndex.set(rule.index,meta);
+        if(meta&&!byIndex.has(rule.index))byIndex.set(rule.index,{...meta,sourceLevel:NonidosEngine.sourceVolume(rule.visual)});
       }
     }
     const original=plan.forRule;
@@ -2092,8 +2104,8 @@
       ${section('Ocultos en el archivo',hidden)}
       <details><summary>Reglas de ocultación · ${model.hideRuleCount}</summary><div class="impScroll">${model.rules.filter(r=>r.action.toLowerCase()==='hide').map(r=>`<div><b>Línea ${r.start+1}</b> ${esc(r.ruleLines.slice(1).filter(l=>!/^\s*(Set|Play|Disable|Enable|Minimap|Custom)/i.test(l)).join(' · ')||'Sin condiciones')}</div>`).join('')}</div></details>
       <details><summary>Asignaciones de audio · ${new Set(rows.map(r=>r.rule.index)).size} reglas</summary>
-      <div class="impScroll">${rows.map(({rule:r,path,meta})=>`<div>${meta?`<button class="icon-button" data-sourceplay="${esc(meta.id)}" aria-label="Escuchar ${esc(path)}">▶</button>`:'⚠'} <b>${esc(path)}</b> · ${esc(r.typeTags.join(' / ')||'Excepción')} ${esc(r.tier||'')} · línea ${r.start+1}<p>${esc(r.ruleLines.slice(1).filter(l=>!/^\s*(Set|Play|Disable|Enable|Minimap|Custom)/i.test(l)).join(' · '))}</p></div>`).join('')}</div></details>`;
-    panel.onclick=e=>{const b=e.target.closest('[data-sourceplay]');if(b)playLibraryAudio(b.dataset.sourceplay)};
+      <div class="impScroll">${rows.map(({rule:r,path,meta})=>`<div>${meta?`<button class="icon-button" data-sourceindex="${r.index}" data-sourceplay="${esc(meta.id)}" aria-label="Escuchar ${esc(path)}">▶</button>`:'⚠'} <b>${esc(path)}</b> · ${esc(r.typeTags.join(' / ')||'Excepción')} ${esc(r.tier||'')} · línea ${r.start+1}<p>${esc(r.ruleLines.slice(1).filter(l=>!/^\s*(Set|Play|Disable|Enable|Minimap|Custom)/i.test(l)).join(' · '))}</p></div>`).join('')}</div></details>`;
+    panel.onclick=e=>{const b=e.target.closest('[data-sourceplay]');if(b)playLibraryAudio(b.dataset.sourceplay,null,null,{...mixMeta(b.dataset.sourceplay),sourceLevel:NonidosEngine.sourceVolume(model.rules[+b.dataset.sourceindex]?.visual)},true)};
     const output=$('#impDiff');
     let seq=0;
     async function compare(file){
@@ -2363,7 +2375,21 @@
     dialog.querySelector('.spTrack').after(volumeBox);
     webSound.mount(volumeBox);
     const el = key=>dialog.querySelector('#sp'+key);
-    const audio = webSound.audio(URL.createObjectURL(file));
+    const chosen=new Set();
+    function pickerVolume(){
+      const row=chosen.size===1?[...chosen][0]:null;
+      const name=row&&!row.group?row.name:null;
+      return NonidosEngine.alertVolume(state.mix,name,row?.group?.key||(name?previewTier(name):null),300);
+    }
+    const audio = webSound.audio(URL.createObjectURL(file),pickerVolume);
+    if(Mix13.enabled(state.mix,file.name)){
+      el('Play').disabled=true;
+      Mix13.output(file,file.name,state.mix).then(blob=>{
+        if(!dialog.isConnected)return;
+        URL.revokeObjectURL(audio.src);audio.src=URL.createObjectURL(blob);
+        el('Play').disabled=false;
+      }).catch(e=>showToast(e.message,true));
+    }
     audio.onloadedmetadata=()=>{if(Number.isFinite(audio.duration)) el('Time').textContent=audio.duration.toFixed(1)+' s';};
     function player(playing) {
       el('Play').textContent=playing?'■':'▶';
@@ -2376,7 +2402,6 @@
     audio.onended=()=>player(false);
     dialog.onclose=()=>{audio.pause();URL.revokeObjectURL(audio.src);dialog.remove();};
     el('Cancel').onclick=el('X').onclick=()=>dialog.close();
-    const chosen=new Set();
     const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const compact=matchMedia('(max-width: 600px)');
     let groupMode=false, page=0, review=false, busy=false;
@@ -2452,6 +2477,8 @@
       count();
     }
     function count(){
+      audio.refreshLevel();
+      el('Play').title=(chosen.size===1?'Selección':'General')+' · '+pickerVolume()+'/300';
       const n=chosen.size;
       el('Count').disabled=!n;
       el('Count').setAttribute('aria-pressed',review);
@@ -2519,17 +2546,8 @@
   }
 
   async function playSound(itemName) {
-    const meta = plan.effective[itemName];
-    if (!meta) return;
-    try {
-      const record = await getAudio(meta.id);
-      if (!record?.blob) throw new Error('El archivo no está disponible en el almacenamiento local.');
-      const url = URL.createObjectURL(await Mix13.output(record.blob,meta.fileName,state.mix));
-      const audio = webSound.audio(url);
-      audio.onended = () => URL.revokeObjectURL(url);
-      audio.onerror = () => { URL.revokeObjectURL(url); showToast('El navegador no pudo reproducir este archivo.', true); };
-      await audio.play();
-    } catch (error) { showToast(error.message, true); }
+    const meta=plan.effective[itemName];
+    if(meta)return playLibraryAudio(meta.id,itemName,previewTier(itemName,meta),meta);
   }
 
   function bindEvents() {
@@ -2821,7 +2839,7 @@
 
   function init() {
     const status = $('#loadStatus');
-    if (window.NonidosEngine?.build !== '0.13.0' || !$('#soundFamily') || !$('#tierVisibility')) {
+    if (window.NonidosEngine?.build !== '0.13.1' || !$('#soundFamily') || !$('#tierVisibility')) {
       status.textContent = 'Faltan archivos o hay versiones mezcladas. Recarga la página para obtener la última versión.';
       $('#loadGithubBtn').disabled = true;
       return;

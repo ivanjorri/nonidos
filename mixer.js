@@ -54,6 +54,7 @@
       const k=scope==='master'?'master':id;
       if(value===undefined)delete section[k];else section[k]=value;
       save();
+      document.dispatchEvent(new Event('nonidos:mix'));
       for(const el of page.querySelectorAll('.mix13')){
         const {scope:s,key:n,tier}=el.dataset;
         const own=s==='master'?mix.master:mix[s]?.[n];
@@ -71,7 +72,7 @@
       if(b.hasAttribute('data-reset13')){change(b.closest('.mix13'),undefined);return}
       if(b.id==='resetMix13'){
         if(!confirm('¿Restablecer todos los volúmenes del juego? Se mantienen las normalizaciones.'))return;
-        state.mix={boost:state.mix?.boost||{}};save();refresh();return
+        state.mix={boost:state.mix?.boost||{}};save();refresh();document.dispatchEvent(new Event("nonidos:mix"));return
       }
       if(!b.dataset.boost13)return;
       const m=meta(b.dataset.boost13);if(!m)return;

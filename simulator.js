@@ -168,7 +168,7 @@ function unlock(){
     audioCtx=new AudioContext();
     gain=audioCtx.createGain();gain.connect(webSound.output(audioCtx));
   }
-  gain.gain.value=+$('#vol').value/100;
+  gain.gain.value=1;
   if(audioCtx.state==='suspended')audioCtx.resume();
 }
 function track(node){
@@ -180,16 +180,20 @@ function track(node){
 const samples=new Map(), decoded=new Map();
 function sampleInfo(visual){
   if(!visual?.alertSound || visual.customAlertSound)return null;
-  const [id,level='300']=String(visual.alertSound).trim().split(/\s+/);
+  const [id,level='100']=String(visual.alertSound).trim().split(/\s+/);
   if(!/^(?:[1-9]|1[0-6])$/.test(id))return null;
   const volume=Number.isFinite(+level)?Math.min(300,Math.max(0,+level)):300;
   return {id,volume};
 }
-function alertLabel(visual){
+function previewVolume(e,v){
+  const base=v.audio&&!v.audio.imported?300:engine.sourceVolume(v.ruleAudio);
+  return engine.alertVolume(mine?state.mix:null,e.n,e.list.key+':'+v.tier.key,base);
+}
+function alertLabel(visual,volume){
   if(visual?.customAlertSound)return 'Audio externo del filtro no disponible';
   if(!visual?.alertSound || /^none\b/i.test(visual.alertSound))return 'Sin alerta';
   const info=sampleInfo(visual);
-  return info?'Alerta '+info.id+' · '+info.volume+'/300 · FilterBlade':'Alerta sin muestra disponible';
+  return info?'Alerta '+info.id+' · '+volume+'/300 · FilterBlade':'Alerta sin muestra disponible';
 }
 function alertButtons(){
   const ids=new Set(model.rules.map(r=>sampleInfo(r.visual)?.id).filter(Boolean));
@@ -222,28 +226,28 @@ function decodeSample(id){
 }
 function sound(e,token=generation){
   const v=view(e);
-  if(v.status==='show')return playClip(v.audio,sampleInfo(v.ruleAudio),token,e.n);
+  if(v.status==='show')return playClip(v.audio,sampleInfo(v.ruleAudio),token,e.n,previewVolume(e,v));
 }
-async function playClip(custom,info,token,name){
+async function playClip(custom,info,token,name,volume=info?.volume){
   const current=()=>active&&token===generation&&$('#audio').checked;
-  if(!current()||(!custom&&!info?.volume))return;
+  if(!current()||!volume||(!custom&&!info))return;
   try{
     unlock();
     let buffer;
     if(custom){
       const record=await api.getAudio(custom.id);
       if(!record?.blob)throw Error('audio');
-      buffer=await audioCtx.decodeAudioData(await record.blob.arrayBuffer());
+      const blob=mine?await Mix13.output(record.blob,custom.fileName,state.mix):record.blob;
+      buffer=await audioCtx.decodeAudioData(await blob.arrayBuffer());
     }else{
       buffer=await decodeSample(info.id);
     }
     if(!current())return;
     const src=audioCtx.createBufferSource();
     src.buffer=buffer;
-    if(custom)src.connect(gain);
-    else{
+    {
       const level=audioCtx.createGain();
-      level.gain.value=info.volume/300;
+      level.gain.value=volume/300;
       src.connect(level).connect(gain);
     }
     track(src);
@@ -262,11 +266,11 @@ function inspect(e){
   $('#simArt').innerHTML=itemArt(name,e.list.key);
   $('#name').textContent=name;
   $('#tags').textContent=e.list.label+' · '+tierDisplayLabel(v.tier)+' · '+statuses[vis];
-  const audio=v.audio ? (v.audio.imported?'Archivo':state.sounds[name]?'Individual':'Grupo')+' · '+v.audio.fileName :
-    alertLabel(v.ruleAudio);
+  const audio=v.audio ? (v.audio.imported?'Archivo':state.sounds[name]?'Individual':'Grupo')+' · '+v.audio.fileName+' · '+previewVolume(e,v)+'/300' :
+    alertLabel(v.ruleAudio,previewVolume(e,v));
   const note=mine&&e.restricted?'La restricción '+(state.itemOverrides[name]?'individual':'de grupo')+' tiene prioridad. ':'';
   $('#reason').textContent='Base · línea '+e.line+'. '+note+(vis==='show'?audio:vis==='hide'?'Oculto, sin sonido.':'Depende de las condiciones de la regla. Sin sonido.');
-  $('#play').disabled=vis!=='show'||!$('#audio').checked||!(v.audio||sampleInfo(v.ruleAudio)?.volume);
+  $('#play').disabled=vis!=='show'||!$('#audio').checked||!previewVolume(e,v)||!(v.audio||sampleInfo(v.ruleAudio));
   $('#simEdit').hidden=!mine;
   $('#toggle').textContent=vis==='hide'?'Mostrar siempre':'Ocultar siempre';
   $('#inherit').hidden=!state.itemOverrides[name];
@@ -392,7 +396,7 @@ $('#pick').onchange=()=>{inspect(byId.get($('#pick').value));prices()};
 $('#single').onclick=()=>{batch=[choice];render(true)};
 $('#play').onclick=()=>{stop();sound(choice)};
 $('#audio').onchange=()=>{stop();inspect(choice);alertButtons()};
-$('#vol').oninput=()=>{if(gain)gain.gain.value=+$('#vol').value/100};
+
 $('#scene').onchange=e=>{
   $('.caption').textContent='◆　'+e.target.value.toUpperCase();
   $('canvas').style.filter=['none','hue-rotate(177deg) saturate(.85)','sepia(.7) saturate(1.7)'][e.target.selectedIndex];

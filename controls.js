@@ -19,34 +19,37 @@
     return outputs.get(context);
   }
   let mediaContext;
-  function audio(src){
+  function audio(src,level=()=>300){
     const player=new Audio(src);
-    player.volume=volume/100;
-    player.muted=!volume;
-    player.onplay=()=>{
-      playing.add(player);
-      player.volume=volume/100;
-      player.muted=!volume;
-    };
-    for(const ev of ['pause','ended','error','emptied'])player.addEventListener(ev,()=>playing.delete(player));
-    // Mobile Safari can ignore HTMLMediaElement.volume.
+    let node;
     player.volume=.37;
     if(Math.abs(player.volume-.37)>.01){
       try{
         const C=window.AudioContext||window.webkitAudioContext;
         mediaContext??=new C();
-        mediaContext.createMediaElementSource(player).connect(output(mediaContext));
+        node=mediaContext.createGain();
+        mediaContext.createMediaElementSource(player).connect(node).connect(output(mediaContext));
         player.addEventListener('play',()=>mediaContext.resume().catch(()=>{}));
-      }catch{}
+      }catch{node=null}
     }
-    player.volume=volume/100;
+    player.refreshLevel=()=>{
+      const factor=Math.min(300,Math.max(0,level()))/300;
+      if(node)node.gain.value=factor;
+      else player.volume=volume/100*factor;
+      player.muted=!volume||!factor;
+    };
+    player.refreshLevel();
+    player.onplay=()=>{playing.add(player);player.refreshLevel()};
+    for(const ev of ['pause','ended','error','emptied'])player.addEventListener(ev,()=>playing.delete(player));
     return player;
   }
+  function refreshLevels(){for(const player of playing)player.refreshLevel()}
+  document.addEventListener('nonidos:mix',refreshLevels);
   function apply(value){
     volume=value;
     if(volume)previous=volume;
     try{localStorage.setItem(key,String(volume))}catch{}
-    for(const player of playing){player.volume=volume/100;player.muted=!volume}
+    refreshLevels();
     for(const [ctx,node] of outputs){
       if(ctx.state==='closed')outputs.delete(ctx);
       else node.gain.setTargetAtTime(volume/100,ctx.currentTime,.008);
